@@ -189,3 +189,20 @@ describe('isTicked', () => {
     expect(isTicked(once, '2026-12-25')).toBe(true)
   })
 })
+
+describe('formatting', () => {
+  it('formats amounts without needless decimals', () => {
+    expect(formatAmount(355, 'PHP')).toBe('₱355')
+    expect(formatAmount(20, 'USD')).toBe('$20')
+    expect(formatAmount(99.5, 'PHP')).toBe('₱99.50')
+    expect(formatAmount(1250, 'PHP')).toBe('₱1,250')
+  })
+
+  it('describes when a reminder is due', () => {
+    expect(dueText('2026-11-09', '2026-11-15')).toBe('Due Nov 9')
+    expect(dueText('2026-11-15', '2026-11-15')).toBe('Due today')
+    expect(dueText('2026-11-16', '2026-11-15')).toBe('Tomorrow')
+    expect(dueText('2026-11-19', '2026-11-15')).toBe('Nov 19, in 4 days')
+    expect(dueText('2027-07-18', '2026-11-15')).toBe('Jul 18, 2027')
+  })
+})
