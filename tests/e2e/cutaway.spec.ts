@@ -244,3 +244,11 @@ test('with everything ticked off, the story puts the week back by itself', async
   await expect(glazed(page)).toBeAttached()
   await expect(page.getByText('Press Start over')).toHaveCount(0)
 })
+
+test('phones seen from the side show their sides', async ({ page }) => {
+  await open(page)
+  const sides = (i: number) => page.locator(`.slab[data-i="${i}"] .wall-side`).first().evaluate((e) => getComputedStyle(e).visibility)
+  await to(page, T.end)
+  await expect.poll(() => sides(0)).toBe('visible')
+  await expect.poll(() => sides(8)).toBe('visible')
+})
