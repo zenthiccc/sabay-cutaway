@@ -53,3 +53,46 @@ export function occurrencesBetween(
   }
   return dates
 }
+
+/**
+ * Ticking a reminder off. A one-time reminder is done. A repeating one moves
+ * to its next occurrence after today, so ticking a long-overdue reminder
+ * catches it up instead of leaving the missed occurrences overdue. A repeating
+ * one with no date starts its schedule on the day it is first ticked.
+ */
+export function tickOff(reminder: Reminder, today: string, now: string): Partial<Reminder> {
+  if (reminder.repeat === 'once') return { done_at: now }
+  if (reminder.due_date === null) {
+    return {
+      anchor_date: today,
+      due_date: nextOccurrence(today, reminder.repeat, today),
+      last_due: null,
+      last_done_at: now,
+    }
+  }
+  const after = reminder.due_date > today ? reminder.due_date : today
+  return {
+    due_date: nextOccurrence(reminder.anchor_date ?? reminder.due_date, reminder.repeat, after),
+    last_due: reminder.due_date,
+    last_done_at: now,
+  }
+}
+
+/** Reverses `tickOff`. */
+export function undoTick(reminder: Reminder): Partial<Reminder> {
+  if (reminder.repeat === 'once') return { done_at: null }
+  if (reminder.last_due) return { due_date: reminder.last_due, last_due: null, last_done_at: null }
+  // Ticked while it had no date: the tick gave it one, so undoing takes it away.
+  if (reminder.last_done_at) return { anchor_date: null, due_date: null, last_done_at: null }
+  return {}
+}
+
+/**
+ * Whether the reminder shows as ticked. A one-time reminder stays ticked. A
+ * repeating one shows as ticked for the rest of the day it was ticked on, then
+ * comes back as waiting for its next occurrence.
+ */
+export function isTicked(reminder: Reminder, today: string): boolean {
+  if (reminder.repeat === 'once') return reminder.done_at !== null
+  return reminder.last_done_at !== null && toISODate(new Date(reminder.last_done_at)) === today
+}
