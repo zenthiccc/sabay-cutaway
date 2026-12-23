@@ -127,7 +127,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .states li, .log li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--edge); font-size: 15px; color: var(--pale-2); }
 .states em, .log em { font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .states li[data-lit] { color: var(--lit); }
-.letter { display: grid; gap: 14px; padding: 20px 22px; border-radius: 9px; background: #122430; margin-bottom: 10px; }
+.letter { display: grid; gap: 14px; padding: 20px 22px; border-radius: 9px; background: var(--deep); margin-bottom: 10px; }
 .letter div { display: grid; grid-template-columns: 130px 1fr; align-items: baseline; }
 .letter dt { color: var(--pale-2); font-size: 15px; } .letter dd { margin: 0; font-size: 20px; font-weight: 550; }
 .letter[data-lit] dd { color: var(--lit); }
