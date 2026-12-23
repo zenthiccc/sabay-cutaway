@@ -28,3 +28,35 @@ export function minutesOf(time: string): number {
   const [hours, minutes] = time.split(':').map(Number)
   return hours * 60 + minutes
 }
+
+function clock(time: string): { text: string; meridiem: 'AM' | 'PM' } {
+  const total = minutesOf(time)
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+  return {
+    text: `${hours % 12 === 0 ? 12 : hours % 12}:${String(minutes).padStart(2, '0')}`,
+    meridiem: hours < 12 ? 'AM' : 'PM',
+  }
+}
+
+/** "4:00 PM". */
+export function formatTime(time: string): string {
+  const { text, meridiem } = clock(time)
+  return `${text} ${meridiem}`
+}
+
+/** As short as it can be said: "3 PM", "7:30 PM". */
+export function formatTimeShort(time: string): string {
+  const { text, meridiem } = clock(time)
+  return `${text.endsWith(':00') ? text.slice(0, -3) : text} ${meridiem}`
+}
+
+/** "4:00–5:00 PM", "11:30 AM–5:00 PM", or just the start when there is no end. */
+export function formatTimeRange(start: string, end: string | null): string {
+  if (!end) return formatTime(start)
+  const from = clock(start)
+  const to = clock(end)
+  return from.meridiem === to.meridiem
+    ? `${from.text}–${to.text} ${to.meridiem}`
+    : `${from.text} ${from.meridiem}–${to.text} ${to.meridiem}`
+}
