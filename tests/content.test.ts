@@ -21,4 +21,11 @@ describe('what the cutaway says is true of the code', () => {
     expect(Object.keys(tables)).toHaveLength(9)
     for (const [name, t] of Object.entries(tables)) { expect(t.policies.length, name).toBe(1); expect(t.policies[0].sql).toContain('is_member()') }
   })
+  it('knows real connections', () => {
+    expect(partOf('ListCard')!.uses).toEqual(expect.arrayContaining(['TodoRow', 'useRowMutations', 'table:todos']))
+    expect(partOf('sql:hourly_call')!.uses).toEqual(['send-notifications'])
+    expect(componentsReaching('table:countdowns')).toContain('CountdownsPage')
+    expect(stats.links).toBe(parts.reduce((n, p) => n + p.uses.length, 0))
+  })
+  // The names themselves are kept out of the repository too.
 })
