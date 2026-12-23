@@ -199,3 +199,19 @@ export function Table() {
     </div>
   )
 }
+
+export function Broadcast() {
+  const words = useWords()
+  const called = useTrip((s) => s.facts.announce)
+  return (
+    <div className="plate-in broadcast" data-lit={called ? true : undefined}>
+      <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"><path d="M300 150V96C300 60 90 74 90 0M300 96C300 60 510 74 510 0" /><path className="lit" pathLength="1" d="M300 150V96C300 60 90 74 90 0" /><path className="lit" pathLength="1" d="M300 150V96C300 60 510 74 510 0" /></svg><u data-mark="middle" aria-hidden="true" />
+      <p className="ends"><span>{words === 'plain' ? 'Mika’s phone' : 'client A'}</span><span>{words === 'plain' ? 'Theo’s phone' : 'client B'}</span></p>
+      <h3>{words === 'plain' ? 'What the phones take from it' : 'postgres_changes'}</h3>
+      {words === 'plain' ? <strong>{called ? '“To-dos changed.”' : 'Quiet for now.'}</strong> : <pre className="wire">{called ? `{ schema: 'public', table: '${called.table}', eventType: 'UPDATE' }` : 'No events yet.'}</pre>}
+    </div>
+  )
+}
+
+export const PLATES = [null, Pieces, () => <Memory person="mika" />, Request, Access, Table, Broadcast, () => <Memory person="theo" />, null]
+if (PLATES.length !== STEPS.length) throw new Error('Every step needs a layer')
