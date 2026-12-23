@@ -28,4 +28,8 @@ describe('what the cutaway says is true of the code', () => {
     expect(stats.links).toBe(parts.reduce((n, p) => n + p.uses.length, 0))
   })
   // The names themselves are kept out of the repository too.
+  it.skipIf(!existsSync(PRIVATE))('keeps private names out', () => {
+    const all = JSON.stringify(parts) + parts.map((p) => source(p.id)).join()
+    expect(all).not.toMatch(new RegExp(readFileSync(PRIVATE, 'utf8').trim(), 'i'))
+  })
 })
