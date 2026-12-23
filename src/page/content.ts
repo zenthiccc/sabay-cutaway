@@ -163,3 +163,29 @@ export const NOTES: Record<string, { at: string; note: string }[]> = {
   isSendTime: [{ at: 'SEND_UNTIL_HOUR', note: 'Between 8 and 11, so one missed run does not mean a missed morning.' }],
   buildMessage: [{ at: 'sorted.length === 1', note: 'One thing due reads as a sentence. Several become a list.' }],
 }
+
+/** Everyday names, for readers who do not write code. */
+const TITLES: Record<string, string> = {
+  App: 'The way in', AppShell: 'Frame around every screen', AuthProvider: 'Sign-in check', Brand: 'Name and icon', ViewSwitcher: 'Whose things to show',
+  PartnerHere: 'Who else is here', NotificationsMenu: 'Notifications menu', AccountMenu: 'Your menu', Dialog: 'Pop-up card', FillGrid: 'Card layout',
+  ConfirmButton: 'Ask-first button', OfflineBanner: 'No-signal banner', ToastProvider: 'Short messages', LinkedText: 'Text with links', LoadError: 'Could not load',
+  FullScreen: 'Full-page message', ViewProvider: 'Remembers whose view', Card: 'Home card', OwnerDay: "One person's day",
+  TodosPage: 'To-dos screen', ListCard: 'One list', TodoRow: 'One to-do', TodoForm: 'To-do form', DueDate: 'Due date', NewListForm: 'New list form', RenameForm: 'Rename form',
+  RemindersSection: 'Reminders area', RemindersPanel: 'Reminders card', ReminderRow: 'One reminder', ReminderForm: 'Reminder form', When: 'When it is due',
+  HomePage: 'Home screen', CalendarPage: 'Calendar screen', MiniMonth: 'Small month', EventForm: 'Event form',
+  SchedulePage: 'Schedule screen', OwnerSchedule: "One person's schedule", Timetable: 'Weekly timetable', DayBar: 'Day bar', DayTabs: 'Day tabs', Routine: 'Daily routine', LayerDetails: 'Label and note', BlockForm: 'Time block form', Outline: 'Block being drawn',
+  CountdownsPage: 'Countdowns screen', CountdownCard: 'One countdown', CountdownForm: 'Countdown form', Login: 'Sign-in screen', GoogleLogo: 'Google logo',
+  useAuth: 'Who is signed in', useMembers: 'The two people', useReminderActions: 'Things to do with a reminder', useRows: 'Get and stay up to date', useRowMutations: 'Change and save', useRealtimeSync: 'Listen for changes',
+  usePresence: 'Who is here now', usePushNotifications: 'Morning message switch', useToast: 'Show a short message', useMenu: 'Open and close a menu', useNow: 'The time now', useView: 'Whose view it is',
+  isHttpUrl: 'Web address check', supabase: 'Connection to the server', fetchAll: 'Fetch a whole table', nextOccurrence: 'Next time it is due', daysUntil: 'Days until',
+  'sql:is_member': 'Is this one of the two?', 'sql:set_updated_at': 'Time stamp', 'sql:hourly_call': 'Hourly timer',
+  'send-notifications': 'Morning message', 'test-notification': 'Test message', buildMessage: 'Write the message', dueItems: 'Gather what is due', isSendTime: 'Is it morning there?', localNow: 'Time where they are', send: 'Send one message', setUp: 'Get ready to send',
+  'table:profiles': 'People', 'table:lists': 'Lists', 'table:todos': 'To-dos', 'table:reminders': 'Reminders', 'table:events': 'Events', 'table:countdowns': 'Countdowns', 'table:schedule_blocks': 'Weekly blocks', 'table:schedule_labels': 'Schedule labels', 'table:push_subscriptions': 'Phones to notify',
+}
+/** The name to show. Names without a hand-written one are split into words. */
+export function titleOf(id: string, name: string, words: Words): string {
+  if (words === 'technical') return name
+  if (TITLES[id]) return TITLES[id]
+  const spaced = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+}
