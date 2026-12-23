@@ -101,3 +101,58 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .wide { white-space: nowrap; font-size: clamp(2.4rem, 4.6vw, 4.6rem); font-stretch: calc(75% + 50% * var(--stack)); }
 .tag { position: absolute; left: 0; top: -11px; font-size: 14px; line-height: 22px; font-weight: 500; white-space: nowrap; color: var(--pale); opacity: 0; pointer-events: none; }
 .link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--light); text-decoration-thickness: 2px; color: var(--ink); font-weight: 550; }
+
+/* What is on the layers. --in is how far a layer has turned to face you, --hit how far the light has landed on it. */
+.slab { --in: 1; --hit: 1; --lit: color-mix(in oklab, var(--light) calc(var(--hit) * 100%), var(--pale-2)); }
+.plate-in > *, .plate-in.split > div > *, .rows li, .states li, .log li, .plate tr { --t: clamp(0, (var(--in) - var(--n, 0) * .07) * 1.5, 1); opacity: calc(.3 + .7 * var(--t)); transform: translateY(calc((1 - var(--t)) * 26px)); }
+.plate-in.split > div, .plate-in > ul, .plate-in > table { opacity: 1; transform: none; }
+:is(.plate-in, .rows, .states, .log, tbody) > :nth-child(2) { --n: 1; } :is(.plate-in, .rows, .states, .log, tbody) > :nth-child(3) { --n: 2; } :is(.plate-in, .rows, .states, .log, tbody) > :nth-child(4) { --n: 3; } :is(.plate-in, .rows, .states, .log, tbody) > :nth-child(n+5) { --n: 4; }
+.flip { display: inline-grid; overflow: hidden; height: 1.5em; vertical-align: bottom; } .flip::before { content: attr(data-was); } .flip > *, .flip::before { grid-area: 1 / 1; font-style: normal; font-weight: inherit; }
+.flip::before { transform: translateY(calc(var(--hit) * -110%)); } .flip b { transform: translateY(calc((1 - var(--hit)) * 110%)); }
+.plate-in { position: absolute; inset: 0; padding: 26px 32px; display: flex; flex-direction: column; justify-content: center; gap: 14px; color: var(--pale); font-size: 16px; overflow: hidden; }
+.plate-in h3 { font-size: 14px; font-weight: 500; color: var(--pale-2); }
+.plate-in .quiet { color: var(--pale-2); font-size: 14px; }
+.split, .plate-in.split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-content: center; }
+.split > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.split.even { grid-template-columns: 1fr 1fr; gap: 16px; }
+.rows li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--edge); color: var(--pale-2); }
+.rows li[data-lit] { color: var(--lit); }
+.rows.ghost li { border: 1px dashed #5b7283; border-radius: 8px; padding: 12px 14px; color: var(--pale); }
+.tick { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.tick path { stroke-width: 2.2; opacity: 0; }
+.tick[data-on] path { opacity: 1; stroke-dasharray: 1; } [data-lit] .tick[data-on] path { stroke-dashoffset: calc(1 - var(--hit)); }
+.tick[data-on] circle { fill: color-mix(in srgb, currentColor calc(22% * var(--hit)), transparent); }
+.states li, .log li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--edge); font-size: 15px; color: var(--pale-2); }
+.states em, .log em { font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.states li[data-lit] { color: var(--lit); }
+.letter { display: grid; gap: 14px; padding: 20px 22px; border-radius: 9px; background: #122430; margin-bottom: 10px; }
+.letter div { display: grid; grid-template-columns: 130px 1fr; align-items: baseline; }
+.letter dt { color: var(--pale-2); font-size: 15px; } .letter dd { margin: 0; font-size: 20px; font-weight: 550; }
+.letter[data-lit] dd { color: var(--lit); }
+.wire { font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px; border-radius: 9px; background: #122430; color: var(--pale); }
+.wire[data-lit] { color: var(--lit); }
+.verdict { padding: 20px 22px; border-radius: 9px; background: #122430; min-height: 168px; }
+.verdict strong { font-size: 25px; font-weight: 600; font-stretch: 108%; line-height: 1.15; }
+.verdict[data-lit] strong { color: var(--lit); } .verdict strong { display: block; } .verdict > :not(h3) { opacity: calc(.25 + .75 * var(--hit)); }
+.verdict p { font-size: 15px; color: var(--pale-2); }
+.plate table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.plate th { text-align: left; font-size: 14px; font-weight: 500; color: var(--pale-2); padding: 0 0 10px; }
+.plate td { padding: 12px 12px 12px 0; border-top: 1px solid var(--edge); color: var(--pale-2); }
+.plate tr[data-lit] td { color: var(--lit); font-weight: 550; }
+.broadcast { text-align: center; align-items: center; justify-content: flex-end; padding-bottom: 54px; }
+.broadcast svg { position: absolute; inset: 46px 10% auto; width: 80%; height: 170px; fill: none; stroke: var(--edge); stroke-width: 2; }
+.broadcast svg path { vector-effect: non-scaling-stroke; }
+.broadcast .lit { stroke: var(--light); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hit)); vector-effect: none; }
+.broadcast u { position: absolute; left: 50%; top: 216px; width: 1px; height: 1px; }
+.broadcast .ends { position: absolute; inset: 20px 6% auto; display: flex; justify-content: space-between; font-size: 15px; }
+.broadcast strong { font-size: 38px; font-weight: 600; font-stretch: 110%; letter-spacing: -.02em; line-height: 1.1; }
+.broadcast[data-lit] strong { color: var(--lit); transform: scale(calc(.9 + .1 * var(--hit))); }
+.ring { position: absolute; border: 3px solid var(--lit); border-radius: 15px; pointer-events: none; animation: ring .5s ease-out both; }
+@keyframes ring { from { opacity: 0; transform: scale(1.08) } }
+.pieces { position: absolute; width: 393px; height: 793px; transform-style: preserve-3d; }
+.piece { position: absolute; border: 1px solid rgb(165 182 194 / .48); border-radius: 7px; }
+.piece[data-lit] { border-color: var(--lit); }
+.piece[data-lit=around] { border-color: rgb(255 184 77 / .62); }
+.piece[data-lit=here] { background: rgb(255 184 77 / .2); border-width: 2px; }
+.piece span { position: absolute; left: 9px; top: 5px; font-size: 13px; font-weight: 550; color: var(--lit); line-height: 1.3; }
+.piece[data-lit=here] span { left: auto; right: 9px; }
