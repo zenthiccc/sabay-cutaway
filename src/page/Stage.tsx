@@ -229,8 +229,9 @@ export function Stage() {
       if (p.o < 0.01) continue
       slab.style.opacity = p.o.toFixed(3)
       slab.style.zIndex = String(sc.turn > 0 ? (i === (isSmall(w) && front === 'mika' ? 0 : LAST) ? 20 : 19) : 10 - i)
-      // On the map the phones are small enough that their depth has to shrink with them.
-      slab.style.transform = `translate3d(${(p.x - size.w / 2).toFixed(2)}px,${(p.y - size.h / 2).toFixed(2)}px,${p.z.toFixed(1)}px) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) scale3d(${p.s.toFixed(4)},${p.s.toFixed(4)},${mix(1, p.s, sc.system).toFixed(4)})`
+      // A phone's depth has to shrink with the rest of it, or a small one looks like a brick.
+      const deep = i === 0 || i === LAST ? p.s : 1
+      slab.style.transform = `translate3d(${(p.x - size.w / 2).toFixed(2)}px,${(p.y - size.h / 2).toFixed(2)}px,${p.z.toFixed(1)}px) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) scale3d(${p.s.toFixed(4)},${p.s.toFixed(4)},${deep.toFixed(4)})`
       slab.toggleAttribute('data-ghost', p.o < 0.995)
       slab.toggleAttribute('data-flat', headOn(p, size, w, h))
       if (PLATES[i]) {
