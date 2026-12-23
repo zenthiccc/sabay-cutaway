@@ -92,7 +92,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .beam { position: absolute; left: 67%; top: 0; bottom: 0; width: 2px; margin-left: -1px; opacity: var(--beam, 0); background: linear-gradient(transparent, var(--light) 18%, var(--light) 82%, transparent); box-shadow: 0 0 26px 3px rgb(255 184 77 / .38); }
 .stage[data-act=stack] .beam { left: 64%; }
 
-.caption { position: absolute; left: var(--side); top: 50svh; width: min(33vw, 520px); transform: translateY(-50%); color: var(--fg); --e: 0; --x: 0; isolation: isolate; }
+.caption { position: absolute; left: var(--side); top: 50svh; width: min(33vw, 520px); transform: translateY(-50%); --e: 0; --x: 0; isolation: isolate; }
 /* A heading rises from behind a line, and what follows comes after it. Leaving, they go the way the layers go: up. */
 .caption > *, .reading .says h2, .before > *, .after > * { --n: 0; --t: clamp(0, (var(--e) - var(--n) * .16) * 1.72, 1); opacity: calc(var(--t) * (1 - var(--x))); transform: translateY(calc((1 - var(--t)) * 38px - var(--x) * (46px - var(--n) * 9px))); }
 .caption > :nth-child(2), .before > :nth-child(2), .after > :nth-child(2) { --n: 1; } .caption > :nth-child(3) { --n: 2; } .caption > :nth-child(n+4) { --n: 2.6; }
