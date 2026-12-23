@@ -171,3 +171,15 @@ test('the phone has the proportions of the real one, and the app sits inside its
   const tabs = mika(page).getByRole('navigation', { name: 'Main' }).last()
   expect(await tabs.evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBe(34)
 })
+
+const GLAZE = 'Mark as done: Glaze the blue mugs'
+/** Mika's own to-do once it is ticked. It sits in the closed list of finished ones. */
+const glazed = (page: Page) => mika(page).getByRole('checkbox', { name: 'Mark as not done: Glaze the blue mugs', includeHidden: true })
+/** Waits long enough for a save that should not happen to have happened. */
+const stays = async (page: Page, n: number) => { await count(mika(page), n); await count(theo(page), n); await page.waitForTimeout(2500); await count(mika(page), n); await count(theo(page), n) }
+
+test('an address that cannot be read still opens the page', async ({ page }) => {
+  const problems = await open(page, '/#/part/%')
+  await expect(page.getByRole('heading', { name: 'One to-do', exact: true })).toBeAttached()
+  expect(problems).toEqual([])
+})
