@@ -11,4 +11,10 @@ describe('what the cutaway says is true of the code', () => {
   it('pins every note to a line that is there', () => {
     for (const [id, notes] of Object.entries(NOTES)) for (const n of notes) expect(source(id).split('\n').some((l) => l.includes(n.at)), `${id}: ${n.at}`).toBe(true)
   })
+  it('sends every step and service somewhere real', () => {
+    for (const s of STEPS) expect(partOf(s.part), s.part).toBeDefined()
+    for (const n of NODES) expect(partOf(n.part), n.key).toBeDefined()
+    const ends = new Set([...NODES.map((n) => n.key), 'mika', 'theo'])
+    for (const c of CABLES) expect(ends.has(c.from) && ends.has(c.to)).toBe(true)
+  })
 })
