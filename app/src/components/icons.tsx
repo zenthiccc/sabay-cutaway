@@ -108,3 +108,18 @@ export const GridIcon = (props: IconProps) => (
     <path d="M3 10h18M3 15h18M9 4v16M15 4v16" />
   </Icon>
 )
+
+export const BellIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </Icon>
+)
+
+/** The bell above with a stroke through it. */
+export const BellOffIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+    <path d="M10 20a2 2 0 0 0 4 0M4 4l16 16" />
+  </Icon>
+)
