@@ -447,3 +447,128 @@ function Routine({
     </div>
   )
 }
+
+/**
+ * What a person keeps about a whole timetable or routine: a short label (the
+ * term it is for) and a note (where it comes from, links, anything to remember).
+ */
+function LayerDetails({
+  owner,
+  layer,
+  details,
+}: {
+  owner: Profile
+  layer: ScheduleLayer
+  details: ScheduleLabel | undefined
+}) {
+  const { insert, update, remove } = useRowMutations<ScheduleLabel>('schedule_labels')
+  const [editing, setEditing] = useState<'label' | 'note' | null>(null)
+  const [text, setText] = useState('')
+  const what = layer === 'timetable' ? 'timetable' : 'routine'
+
+  function save(event: FormEvent) {
+    event.preventDefault()
+    const value = text.trim() || null
+    const next = {
+      label: editing === 'label' ? value : (details?.label ?? null),
+      note: editing === 'note' ? value : (details?.note ?? null),
+    }
+    // The row exists only while there is something in it.
+    if (!next.label && !next.note) {
+      if (details) remove.mutate(details.id)
+    } else if (details) {
+      update.mutate({ id: details.id, patch: next })
+    } else {
+      const now = new Date().toISOString()
+      insert.mutate({
+        id: crypto.randomUUID(),
+        owner_id: owner.id,
+        layer,
+        ...next,
+        created_at: now,
+        updated_at: now,
+      })
+    }
+    setEditing(null)
+  }
+
+  const open = (field: 'label' | 'note') => {
+    setText(details?.[field] ?? '')
+    setEditing(field)
+  }
+  const editLink = `rounded text-sm font-medium text-accent-ink underline underline-offset-2 ${focusRing}`
+
+  return (
+    <div className="space-y-2">
+      {details?.label && (
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-display text-lg font-semibold text-slate-900">{details.label}</span>
+          <button type="button" onClick={() => open('label')} className={editLink}>
+            Edit label
+          </button>
+        </p>
+      )}
+
+      {details?.note && (
+        <div className="rounded-xl bg-accent-soft/60 px-3 py-2">
+          <LinkedText text={details.note} className="text-sm text-slate-700" />
+          <button type="button" onClick={() => open('note')} className={`mt-1 ${editLink}`}>
+            Edit note
+          </button>
+        </div>
+      )}
+
+      {(!details?.label || !details?.note) && (
+        <div className="-ml-3 flex flex-wrap gap-1">
+          {!details?.label && (
+            <button type="button" onClick={() => open('label')} className={quietButton}>
+              Add a label
+            </button>
+          )}
+          {!details?.note && (
+            <button type="button" onClick={() => open('note')} className={quietButton}>
+              Add a note
+            </button>
+          )}
+        </div>
+      )}
+
+      {editing && (
+        <Dialog
+          title={`${editing === 'label' ? 'Label' : 'Note'} for this ${what}`}
+          onClose={() => setEditing(null)}
+        >
+          <form onSubmit={save} className="space-y-3">
+            {editing === 'label' ? (
+              <input
+                aria-label={`Label for this ${what}`}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={layer === 'timetable' ? 'Year 1, Section B' : 'Exam week routine'}
+                className={inputClass}
+              />
+            ) : (
+              <textarea
+                rows={4}
+                aria-label={`Note about this ${what}`}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={`Where this ${what} comes from, a link to the source, anything to remember`}
+                className={inputClass}
+              />
+            )}
+            <p className="text-xs text-slate-500">Leave it empty and save to remove it.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className={primaryButton}>
+                {editing === 'label' ? 'Save label' : 'Save note'}
+              </button>
+              <button type="button" onClick={() => setEditing(null)} className={quietButton}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+    </div>
+  )
+}
