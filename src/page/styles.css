@@ -71,7 +71,8 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
   background: linear-gradient(90deg, #55585d, #27292c 1%, #141517 3%, #141517 97%, #27292c 99%, #55585d); }
 .body::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#5c5f64, transparent .9%, transparent 99.1%, #46484c); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .body::after { content: ''; position: absolute; inset: 4.5px; border-radius: 69.5px; background: #000; box-shadow: 0 0 0 1px #17191b, inset 0 0 2px 1px rgb(255 255 255 / .1); }
-.screen { position: absolute; z-index: 1; inset: 19.5px; border-radius: 55px; overflow: hidden; background: #fff; isolation: isolate; }
+/* Beside the body, not in it, and a point in front: inside it, Safari on iOS leaves the screen out and the phone is black. */
+.screen { position: absolute; z-index: 1; inset: 19.5px; transform: translateZ(1px); backface-visibility: hidden; border-radius: 55px; overflow: hidden; background: #fff; isolation: isolate; }
 @supports (corner-shape: superellipse(1.35)) {
   .device .back, .body, .body::before, .body::after, .screen { corner-shape: superellipse(1.35); }
   .device .back, .body { border-radius: 86px; } .body::after { border-radius: 81px; } .screen { border-radius: 65px; }

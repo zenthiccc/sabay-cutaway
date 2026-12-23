@@ -56,13 +56,12 @@ export function Device({ children, light = false, signal = true, clock = true }:
       <i className="back" />
       {WALLS.map((style, i) => <i key={i} className="wall-side" style={style} />)}
       {['mute', 'up', 'down', 'power'].map((b) => <i key={b} className={`key ${b}`} />)}
-      <div className="body">
-        <div className="screen">
-          {children}
-          <StatusBar signal={signal} clock={clock} />
-          <i className="island" />
-          <i className="home" />
-        </div>
+      <div className="body" />
+      <div className="screen">
+        {children}
+        <StatusBar signal={signal} clock={clock} />
+        <i className="island" />
+        <i className="home" />
       </div>
     </div>
   )
