@@ -43,3 +43,14 @@ export function patch(next: Partial<State>) {
   const now = useStore.getState()
   if ((Object.keys(next) as (keyof State)[]).some((k) => now[k] !== next[k])) useStore.setState(next)
 }
+export function openPart(id: string) {
+  patch({ part: id })
+  const hash = `#/part/${encodeURIComponent(id)}`
+  if (hash !== location.hash) history.pushState(null, '', hash)
+}
+
+/** How dark the room is, from 0 to 1, so the bar can match it. */
+export function setRoom(v: number) {
+  document.querySelector<HTMLElement>('.bar')?.style.setProperty('--room', v.toFixed(3))
+  if (useStore.getState().dark !== v > 0.5) patch({ dark: v > 0.5 })
+}
