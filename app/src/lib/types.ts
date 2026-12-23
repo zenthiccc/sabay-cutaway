@@ -43,3 +43,29 @@ export interface Countdown {
   target_date: string
   created_at: string
 }
+
+export type Repeat = 'once' | 'weekly' | 'monthly' | 'yearly'
+
+export type Currency = 'PHP' | 'USD'
+
+export interface Reminder {
+  id: string
+  owner_id: string
+  title: string
+  repeat: Repeat
+  /** The date the schedule is counted from. Null while the reminder has no date. */
+  anchor_date: string | null
+  /** The occurrence currently waiting to be ticked off. Null for a reminder with no date. */
+  due_date: string | null
+  amount: number | null
+  currency: Currency | null
+  notes: string | null
+  url: string | null
+  /** One-time reminders: when it was ticked off. */
+  done_at: string | null
+  /** Repeating reminders: the occurrence last ticked off, and when. */
+  last_due: string | null
+  last_done_at: string | null
+  created_at: string
+  updated_at: string
+}
