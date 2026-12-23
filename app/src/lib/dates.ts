@@ -57,3 +57,13 @@ export function formatLongDate(iso: string): string {
     timeZone: 'UTC',
   }).format(new Date(utcMs(iso)))
 }
+
+export type DueStatus = 'overdue' | 'today' | 'soon' | 'later'
+
+/** `soon` means within the next seven days. */
+export function dueStatus(dueISO: string, todayIso: string): DueStatus {
+  const days = daysUntil(dueISO, todayIso)
+  if (days < 0) return 'overdue'
+  if (days === 0) return 'today'
+  return days <= 7 ? 'soon' : 'later'
+}
