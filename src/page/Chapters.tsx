@@ -23,8 +23,7 @@ export function Statement() {
     ? 'Nothing you just saw was a recording. The planner, its database and the rules that guard it are running in this browser tab, and the tick you followed was really saved.'
     : 'Nothing above is a mock-up. The app’s own source is running against a Postgres in this tab, built by its own migrations and guarded by its own access policies. Your scroll position held a real mutation open.'
   const list = useMemo(() => text.split(' '), [text])
-  useScrub(ref, ({ p, past, h, still, here }) => {
-    if (here) setRoom(1)
+  useScrub(ref, ({ p, past, h, still }) => {
     const el = ref.current!, spans = el.querySelectorAll<HTMLElement>('.lights span')
     const at = still ? list.length : clamp((p - 0.03) / 0.85) * (list.length + 3)
     spans.forEach((s, i) => { s.style.opacity = mix(0.14, 1, clamp((at - i) / 3)).toFixed(2) })
