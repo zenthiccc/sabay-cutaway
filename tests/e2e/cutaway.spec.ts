@@ -83,3 +83,13 @@ test('with no signal the change waits, then goes through', async ({ page }) => {
   await page.getByRole('button', { name: 'Start over' }).click()
   await count(theo(page), 1)
 })
+
+test('the wheel is not trapped by the phones @chrome', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await says(page, 'Now try to break it')
+  const box = (await page.locator('iframe[title^="Mika"]').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const y = await page.evaluate(() => scrollY)
+  await expect(async () => { await page.mouse.wheel(0, 900); expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y + 200) }).toPass({ timeout: 12_000 })
+})
