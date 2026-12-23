@@ -1,8 +1,39 @@
 # Sabay: follow one tick through a working app
 
+[![Tests](https://github.com/zenthiccc/sabay-cutaway/actions/workflows/tests.yml/badge.svg)](https://github.com/zenthiccc/sabay-cutaway/actions/workflows/tests.yml)
+
+**An interactive page that follows one database write through a real React and Postgres app, from a tick on one phone to
+the same tick on another. All of it runs in the browser, Postgres included.**
+
+![Scrolling ticks a to-do on Mika's phone, the phone comes apart into nine layers, and a light carries the save down through them until it shows on Theo's phone](docs/clip.webp)
+
 Sabay is a shared planner for two people: to-dos, reminders, a calendar, a weekly schedule and countdowns.
-This page takes it apart. As you scroll, a real to-do is ticked on Mika's phone, and you follow the save down through
-every layer of the app until it shows up on Theo's. The tick is a small light, and it leads from each moment to the next.
+This page takes it apart. The tick is a small light, and it leads from each moment to the next.
+
+**Built with** React 19, TypeScript, Postgres (PGlite), TanStack Query, Zustand, Tailwind CSS and Vite.
+**Tested with** 111 unit tests in Vitest and 48 browser runs in Playwright, across Chromium, WebKit and an iPhone-sized screen.
+
+## Decisions worth a look
+
+- **The access rules are real, not imitated.** Postgres runs in the page with the app's own migrations, and every request
+  runs as the signed-in person. A stranger gets no rows and a refused write because the database says so.
+  See `request` in [`server.ts`](src/backend/server.ts), the [rules](app/supabase/migrations/0001_init.sql) and
+  [their tests](tests/backend.test.ts).
+- **A tick shows before it is saved, and is taken back if the save fails.** One hook does this for every table: it keeps
+  the old rows, changes the screen, and puts them back with a message on an error. See `useRowMutations` in
+  [`db.ts`](app/src/lib/db.ts). You can make a save fail yourself in "Break it".
+- **Scrolling holds a real save open.** The backend waits at each stage until the reader gets there, so what is on screen
+  is that save and not an animation of one. Going back up, or jumping past, has to leave the data right.
+  See [`trip.ts`](src/page/trip.ts) and [`trace.ts`](src/backend/trace.ts).
+- **The animation stays out of React.** One loop reads the scroll position and sections write their own styles, so
+  React renders at moments such as a new step, not on every frame. Where each layer stands is worked out by plain
+  functions, tested without a browser.
+  See [`scroll.ts`](src/page/scroll.ts) and [`timeline.ts`](src/page/timeline.ts).
+- **The diagrams are drawn from the code.** A script parses the source into a map of 159 parts and 337 connections before
+  every build, and tests fail if an explanation points at something that is gone.
+  See [`atlas.mjs`](scripts/atlas.mjs) and [`content.test.ts`](tests/content.test.ts).
+
+## The chapters
 
 | Chapter | What happens |
 |---|---|
@@ -26,8 +57,8 @@ Nothing here is a video or a mock-up, but it does run without a server, so some 
 |---|---|
 | The planner's own React and TypeScript code, in `app/` | Supabase's hosted API, replaced by `src/backend/` |
 | Postgres, running in the browser through PGlite | Realtime: Postgres `NOTIFY` passed between the two phones |
-| The app's own migrations and row-level security rules | Sign-in: each phone is already signed in |
-| The morning message, written by the server's own code | Push delivery: the message is shown, not sent |
+| Seven of the app's eight migrations, with its row-level security rules | Sign-in: each phone is already signed in |
+| The morning message, written by the server's own code | Push delivery: the message is shown, not sent. The eighth migration only sets its hourly timer |
 
 Only one file of the app is swapped: `app/src/lib/supabase.ts`. The app behind this is private and used daily by two
 people. Its name, colours, typeface, icon and data are changed here, and Mika, Theo and their week are made up.
@@ -42,9 +73,9 @@ people. Its name, colours, typeface, icon and data are changed here, and Mika, T
   on those steps.
 - `src/phone/` runs the app in an iframe per person and reads React's own tree to find where each component is on screen.
 - `src/page/` is the page. `timeline.ts` turns a scroll position into where every layer stands, as plain functions.
-  `scroll.ts` calls each section with its progress, and sections write their own styles, so React does not render while
-  you scroll. `trip.ts` is the save that the scroll position holds and lets go. `screen.ts` fixes the height of
-  one screen, so nothing moves when a phone's browser hides its toolbar.
+  `scroll.ts` calls each section with its progress, and sections write their own styles, so React renders at moments
+  such as a new step, not on every frame. `trip.ts` is the save that the scroll position holds and lets go. `screen.ts`
+  fixes the height of one screen, so nothing moves when a phone's browser hides its toolbar.
 - `light.ts` draws the travelling light on one canvas. Each section says where it should be, and live saves fly it along a path.
 - `Device.tsx` is the phone: a 393 by 852 point screen with the status bar, island and home indicator where an installed web
   app would have them, in a Space Black body with real sides. The status bar is drawn to the measurements of iOS 27.3.
@@ -68,9 +99,12 @@ npm run dev
 | `node scripts/movie.mjs OUT` | The whole scroll as numbered frames, ready for a video |
 | `node scripts/smooth.mjs` | Scrolls the whole page in Chrome and reports how evenly frames arrive |
 | `node scripts/preview.mjs` | Redraws the link preview picture |
+| `node scripts/clip.mjs docs/clip.webp` | Records the clip at the top of this page. Needs `img2webp` |
 | `npm run lint` | oxlint |
 
 The first visit downloads Postgres (about 16 MB before compression). After that it is cached.
+
+GitHub runs the lint, the unit tests, the build and the browser tests on every push.
 
 ## Deploy
 
