@@ -181,3 +181,21 @@ export function Access() {
     </div>
   )
 }
+
+export function Table() {
+  const words = useWords()
+  const title = useTitle()
+  const step = useStep()
+  const rows = useRowsOf<Todo & { at: string }>(`select id, list_id, title, done, updated_at as at from public.todos order by created_at, id`, step)
+  const plain = words === 'plain'
+  return (
+    <div className="plate-in">
+      <table>
+        <thead><tr><th>{plain ? 'To-do' : 'title'}</th><th>{plain ? 'Done' : 'done'}</th><th>{plain ? 'Last changed' : 'updated_at'}</th></tr></thead>
+        <tbody>{around(rows ?? [], title, 7).map((r) => (
+          <tr key={r.id} data-lit={(r.title === title && step >= 4) || undefined}><td>{r.title}</td><td data-mark={r.title === title ? 'before' : undefined}>{r.title === title && r.done && step >= 4 ? <span className="flip" data-was={plain ? 'No' : 'false'}><b>{plain ? 'Yes' : 'true'}</b></span> : plain ? (r.done ? 'Yes' : 'No') : String(r.done)}</td><td>{new Date(r.at).toLocaleTimeString('en-GB')}</td></tr>
+        ))}</tbody>
+      </table>
+    </div>
+  )
+}
