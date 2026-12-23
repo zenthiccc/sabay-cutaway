@@ -1,5 +1,5 @@
 // The phone. Sizes are in points of an iPhone 14 Pro: a 393 by 852 screen with
-// 55 point corners, in a body of 71.5 by 147.5 by 7.85 mm.
+// 55 point corners, in a body of 71.5 by 147.5 by 7.85 mm. The finish is Space Black.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 const W = 432, H = 891, DEEP = 47
@@ -14,8 +14,8 @@ const WALLS: CSSProperties[] = (() => {
   const line = [...corner(W - r, r, -Math.PI / 2), ...corner(W - r, H - r, 0), ...corner(r, H - r, Math.PI / 2), ...corner(r, r, Math.PI)]
   return line.map(([x, y], i) => {
     const [x2, y2] = line[(i + 1) % line.length], turn = Math.atan2(y2 - y, x2 - x), long = Math.hypot(x2 - x, y2 - y) + 1
-    // Brushed steel: lit from the upper left, with a second soft light from the right.
-    const light = 33 + 17 * Math.max(0, Math.sin(turn - 0.5)) + 9 * Math.max(0, Math.cos(turn - 1.3))
+    // Polished black steel: nearly all dark, with a soft light from the upper left and a fainter one from the right.
+    const light = 9 + 8 * Math.max(0, Math.sin(turn - 0.5)) + 5 * Math.max(0, Math.cos(turn - 1.3))
     return { width: long, height: DEEP, left: (x + x2 - long) / 2, top: (y + y2 - DEEP) / 2, '--shade': `${light.toFixed(1)}%`, transform: `translateZ(${-DEEP / 2}px) rotateZ(${turn.toFixed(4)}rad) rotateX(90deg)` } as CSSProperties
   })
 })()
