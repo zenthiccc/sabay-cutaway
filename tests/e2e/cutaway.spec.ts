@@ -117,3 +117,13 @@ test('parts open by name, from the source, and with Back', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'useRealtimeSync' })).toBeVisible()
   expect(problems).toEqual([])
 })
+
+test('the morning message arrives at eight, from live data', async ({ page }) => {
+  await open(page)
+  const at = (p: number) => page.evaluate((v) => { const r = document.getElementById('morning')!.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * v, behavior: 'instant' }) }, p)
+  await at(0.2)
+  await expect(page.locator('.lock')).not.toHaveAttribute('data-sent')
+  await at(0.95)
+  await expect(page.locator('.lock')).toHaveAttribute('data-sent')
+  await expect(page.locator('.push')).toContainText('4 things today')
+})
