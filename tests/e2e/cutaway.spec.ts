@@ -233,3 +233,14 @@ test('coming back to the window does not undo the save being held', async ({ pag
   await count(mika(page), 2)
   await count(theo(page), 1)
 })
+
+test('with everything ticked off, the story puts the week back by itself', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  const left = mika(page).locator('section[aria-label$=" list"] [role=checkbox][aria-checked=false]')
+  for (let n = await left.count(); n > 0; n--) { await left.first().click(); await expect(left).toHaveCount(n - 1) }
+  await to(page, T.tap + 0.3)
+  await count(mika(page), 2)
+  await expect(glazed(page)).toBeAttached()
+  await expect(page.getByText('Press Start over')).toHaveCount(0)
+})
