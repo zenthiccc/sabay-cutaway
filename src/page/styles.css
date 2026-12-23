@@ -7,7 +7,7 @@
   /* What a phone's toolbar covers. One screen of scrolling is 100svh and stages are 100lvh, because neither changes when it hides. */
   --under: calc(100lvh - 100svh);
   font-family: 'Mona Sans Variable', system-ui, sans-serif;
-  font-size: 17px; line-height: 1.5; color: var(--ink); background: var(--paper);
+  font-size: 17px; line-height: 1.5; color: var(--pale); background: var(--deep);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 * { box-sizing: border-box; margin: 0; }
