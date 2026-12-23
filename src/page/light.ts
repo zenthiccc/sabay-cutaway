@@ -37,3 +37,23 @@ function sprite(colour: string, stops = HALO, heart = colour) {
   p.fillRect(0, 0, 128, 128)
   return c
 }
+function fit() {
+  if (!canvas) return
+  const d = Math.min(2, devicePixelRatio)
+  const screen = screenSize()
+  w = screen.w; h = screen.full
+  const across = Math.round(w * d), down = Math.round(h * d)
+  // Setting a size wipes the canvas, and a toolbar that hides reports a resize that changes nothing here.
+  if (canvas.width === across && canvas.height === down) return
+  canvas.width = across; canvas.height = down
+  pen!.setTransform(d, 0, 0, d, 0, 0)
+}
+export function mountLight(el: HTMLCanvasElement) {
+  canvas = el
+  pen = el.getContext('2d')
+  glow ??= sprite('255 178 64'); badGlow ??= sprite('226 74 60')
+  hot ??= sprite('255 172 48', CORE, '255 232 184'); badCore ??= sprite('226 74 60', CORE, '255 200 190')
+  fit()
+  addEventListener('resize', fit)
+  return () => { removeEventListener('resize', fit); canvas = pen = null }
+}
