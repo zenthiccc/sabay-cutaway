@@ -22,7 +22,7 @@ export interface Reading {
   /** The section is the one behind the top bar. */
   here: boolean
 }
-interface Sub { el: HTMLElement; run: (r: Reading) => void; mode: 'pin' | 'enter'; top: number; size: number; seen: boolean }
+interface Sub { el: HTMLElement; run: (r: Reading) => void; mode: 'pin' | 'enter'; top: number; size: number; side: number }
 
 const subs = new Set<Sub>()
 const calm = typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-reduced-motion: reduce)')
@@ -40,10 +40,10 @@ function draw() {
   const still = calm?.matches ?? false
   beginLight()
   for (const s of subs) {
-    const near = y > s.top - h * 1.2 && y < s.top + s.size + h * 0.2
-    if (!near && s.seen) continue
-    // One last call after leaving, so a section always ends exactly at its end.
-    s.seen = !near
+    // One last call after leaving, or after a jump right past it, so a section always ends exactly at its end.
+    const side = y <= s.top - h * 1.2 ? -1 : y >= s.top + s.size + h * 0.2 ? 1 : 0
+    if (side && side === s.side) continue
+    s.side = side
     const px = s.mode === 'pin' ? y - s.top : y + h - s.top
     const span = s.mode === 'pin' ? s.size - full : h * 0.9
     s.run({ past: Math.max(0, px - span) / h, p: clamp(px / Math.max(1, span)), u: Math.max(0, Math.min(px, span)) / h, w, h, still, here: y + 40 >= s.top && y + 40 < s.top + s.size })
@@ -60,7 +60,7 @@ function frame(now: number) {
   else raf = last = 0
 }
 const kick = () => { raf ||= requestAnimationFrame(frame) }
-const remeasure = () => { measure(); for (const s of subs) s.seen = false; kick() }
+const remeasure = () => { measure(); for (const s of subs) s.side = 0; kick() }
 
 let started = false
 function start() {
@@ -80,7 +80,7 @@ export function useScrub(ref: RefObject<HTMLElement | null>, run: (r: Reading) =
   useEffect(() => {
     if (!ref.current) return
     start()
-    const sub: Sub = { el: ref.current, run: (r) => latest.current(r), mode, top: 0, size: 0, seen: false }
+    const sub: Sub = { el: ref.current, run: (r) => latest.current(r), mode, top: 0, size: 0, side: 0 }
     subs.add(sub)
     remeasure()
     return () => void subs.delete(sub)
