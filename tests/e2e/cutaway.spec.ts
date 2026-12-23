@@ -185,6 +185,17 @@ test('the phones keep the depth of the real one at every size', async ({ page })
   }
 })
 
+test('without a signal the status bar loses its bars and Wi-Fi', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  const bar = page.locator('.slab[data-i="0"] .status')
+  await expect(bar.locator('.wifi')).toBeAttached()
+  await page.getByRole('switch', { name: /Cut Mika/ }).check()
+  await expect(bar.locator('.wifi')).toHaveCount(0)
+  await expect(bar.locator('.bars-of-signal')).toHaveAttribute('opacity', '0.25')
+  await expect(page.locator('.slab[data-i="8"] .status .wifi')).toBeAttached()
+})
+
 const GLAZE = 'Mark as done: Glaze the blue mugs'
 /** Mika's own to-do once it is ticked. It sits in the closed list of finished ones. */
 const glazed = (page: Page) => mika(page).getByRole('checkbox', { name: 'Mark as not done: Glaze the blue mugs', includeHidden: true })
