@@ -26,3 +26,25 @@ async function currentSubscription(): Promise<PushSubscription | null | undefine
   if (!registration) return undefined
   return registration.pushManager.getSubscription()
 }
+
+function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
+  const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/')
+  const binary = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4))
+  const bytes = new Uint8Array(new ArrayBuffer(binary.length))
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return bytes
+}
+
+/** Records the device, or brings its row up to date (its time zone, its owner). */
+async function saveDevice(subscription: PushSubscription, profileId: string) {
+  const json = subscription.toJSON()
+  const { error } = await supabase.from('push_subscriptions').upsert({
+    endpoint: subscription.endpoint,
+    profile_id: profileId,
+    p256dh: json.keys?.p256dh ?? '',
+    auth: json.keys?.auth ?? '',
+    time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) throw error
+}
