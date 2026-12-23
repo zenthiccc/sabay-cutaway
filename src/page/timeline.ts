@@ -74,3 +74,25 @@ export function sceneAt(u: number): Scene {
     act: system > 0.5 ? 'system' : turn > 0.5 ? 'turn' : u < T.tap - 0.3 ? 'hero' : u < T.tapEnd ? 'tap' : u < T.first - 0.35 ? 'stack' : 'layers',
   }
 }
+
+export interface Pose { x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number; o: number }
+/** Turning can run ahead of moving, so `turn` may differ from `t`. */
+const blend = (a: Pose, b: Pose, t: number, turn = t): Pose => ({
+  x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, t), rx: mix(a.rx, b.rx, turn), ry: mix(a.ry, b.ry, turn), rz: mix(a.rz, b.rz, turn), s: mix(a.s, b.s, t), o: mix(a.o, b.o, t),
+})
+export const isSmall = (w: number) => w < 860
+/** Where the eye is in front of the screen, as shares of it. The same as the perspective in the stylesheet. */
+export const EYE = { x: 0.62, y: 0.46 }
+/** Facing the visitor with the eye in front of it, so none of its sides can be seen. Further out, they can. */
+export const headOn = (p: Pose, size: { w: number; h: number }, w: number, h: number) =>
+  Math.abs(p.rx) + Math.abs(p.ry) + Math.abs(p.rz) < 0.05 && Math.abs(p.x - w * EYE.x) < (size.w * p.s) / 2 && Math.abs(p.y - h * EYE.y) < (size.h * p.s) / 2
+/** Layers 0 and 8 are the phones, 1 is the same shape as a phone, the rest are plates. */
+export const tall = (i: number) => i < 2 || i === LAST
+/** The phone's body, and where the app sits on it: inside the bezel and below the status bar. */
+export const PHONE = { w: 432, h: 891 }
+export const APP = { x: 19.5, y: 78.5, w: 393, h: 793 }
+export const plateSize = (w: number) => (isSmall(w) ? { w: Math.min(348, w - 28), h: 372 } : { w: 640, h: 440 })
+export const sizeOf = (i: number, w: number) => (tall(i) ? PHONE : plateSize(w))
+
+const LYING = { rx: 60, ry: 0, rz: -36 }
+const FLAT = { rx: 0, ry: 0, rz: 0 }
