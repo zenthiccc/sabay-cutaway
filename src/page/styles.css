@@ -221,8 +221,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .morning .says { position: absolute; left: var(--side); top: 50svh; width: min(36vw, 540px); }
 .morning .says > div { position: absolute; transform: translateY(-50%); }
 .morning .says p { margin-top: 20px; font-size: clamp(1.05rem, 1.3vw, 1.25rem); max-width: 30em; }
-.before { color: var(--pale); --x: calc(1 - var(--before)); } .before p { color: var(--pale-2); }
-.after { --e: var(--after); --x: 0; } .after p { color: var(--ink-2); }
+.before { --x: calc(1 - var(--before)); } .after { --e: var(--after); --x: 0; } .morning .says p { color: var(--pale-2); }
 .lock { position: absolute; left: 67%; top: 53svh; width: 432px; height: 891px; margin: -445px 0 0 -216px; scale: min(1, calc(100svh / 1061px)); opacity: var(--e); translate: 0 calc((1 - var(--e)) * 16svh); }
 .lock .wall-side { display: none; }
 .lock .back { box-shadow: 0 16px 28px -10px rgb(9 20 28 / .5); }
