@@ -177,3 +177,11 @@ export function poseOf(i: number, sc: Scene, w: number, h: number, front: 'mika'
   if (sc.out > 0) pose = { ...pose, y: pose.y + h * 0.1 * sc.out, z: -260 * sc.out, rx: 24 * sc.out, o: 1 - ease(sc.out, 0.25, 0.9) }
   return pose
 }
+
+/** Where a service stands on the map, from its position in per cent. */
+export function nodeAt(x: number, y: number, w: number, h: number) {
+  const small = isSmall(w)
+  return small
+    ? { x: w * mix(0.17, 0.83, (x - 22) / 56), y: h * mix(0.62, 0.9, (y - 13) / 65) }
+    : { x: w * mix(0.31, 0.69, (x - 22) / 56), y: h * mix(0.4, 0.86, (y - 13) / 65) }
+}
