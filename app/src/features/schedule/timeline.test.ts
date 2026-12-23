@@ -80,3 +80,10 @@ describe('dayTimeline', () => {
     expect(dayTimeline([block(1, '09:00', '10:00')], 3)).toEqual([])
   })
 })
+
+describe('freeMinutes', () => {
+  it('adds up the free stretches', () => {
+    const timeline = dayTimeline([block(1, '09:00', '10:00'), block(1, '13:00', '14:30')], 1)
+    expect(freeMinutes(timeline)).toBe(1440 - 60 - 90)
+  })
+})
