@@ -146,3 +146,16 @@ test('works on a small screen @small', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(problems).toEqual([])
 })
+
+test('each chapter is readable once it has arrived', async ({ page }) => {
+  await open(page)
+  const seen = (selector: string, share: number) => page.evaluate(([q, p]) => {
+    const r = document.querySelector(q as string)!.getBoundingClientRect()
+    scrollTo({ top: r.top + scrollY + (r.height - innerHeight) * (p as number), behavior: 'instant' })
+  }, [selector, share])
+  const opacity = (selector: string) => page.locator(selector).first().evaluate((e) => { let o = 1; for (let n: Element | null = e; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o })
+  for (const [section, share, text] of [['.statement', 0.6, '.lights span'], ['.reading', 0.5, '.reading h2'], ['.morning', 0.4, '.before h2'], ['.morning', 0.97, '.after h2'], ['.morning', 0.97, '.push']] as const) {
+    await seen(section, share)
+    await expect.poll(() => opacity(text), { message: text }).toBeGreaterThan(0.95)
+  }
+})
