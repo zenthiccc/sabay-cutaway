@@ -71,3 +71,10 @@ npm run dev
 | `npm run lint` | oxlint |
 
 The first visit downloads Postgres (about 16 MB before compression). After that it is cached.
+
+## Deploy
+
+It is a static site. On Vercel, import the repository and keep the defaults; `vercel.json` has the rest. Elsewhere, run
+`SITE_URL=https://your-address npm run build` and serve `dist`. `SITE_URL` is only used for link previews.
+
+Designed and built by [Joseph Duron Jr.](https://josephduronjr.vercel.app)
