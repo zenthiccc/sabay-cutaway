@@ -1,0 +1,42 @@
+import { expect, test, type Page } from '@playwright/test'
+import { stepAt, T } from '../../src/page/timeline.ts'
+
+const mika = (page: Page) => page.frameLocator('iframe[title^="Mika"]')
+const theo = (page: Page) => page.frameLocator('iframe[title^="Theo"]')
+const count = (phone: ReturnType<typeof mika>, n: number) => expect(phone.getByRole('region', { name: 'Studio list' }).getByText(`${n} of 5 done`)).toBeAttached()
+
+async function open(page: Page, path = '/') {
+  const problems: string[] = []
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+  await page.goto(path)
+  await expect(mika(page).getByText('Glaze the blue mugs').first()).toBeAttached({ timeout: 25_000 })
+  await expect(theo(page).getByText('Glaze the blue mugs').first()).toBeAttached()
+  return problems
+}
+/** Scrolls to a moment of the story, given in screens. */
+const to = (page: Page, u: number) => page.evaluate((v) => scrollTo({ top: v * innerHeight, behavior: 'instant' }), u)
+const says = (page: Page, title: string) => expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+const TITLES = ['Mika ticks a to-do', 'One part of the screen notices', 'The tick appears before it is saved', 'Only the change is sent', 'The database asks who this is', 'Now it is saved', 'Both phones hear that something changed', 'Theo’s phone asks for a fresh copy', 'Theo sees it']
+
+test('scrolling carries a real tick to the other phone, and back up resets it', async ({ page }) => {
+  const problems = await open(page)
+  await count(mika(page), 1)
+  for (const [k, title] of TITLES.entries()) {
+    await to(page, stepAt(k) + 0.3)
+    await says(page, title)
+    if (k === 0) await count(mika(page), 2)
+    if (k === 3) await expect(page.locator('[data-step=request]')).toContainText('It is done now')
+    if (k === 4) { await expect(page.locator('[data-step=access]')).toContainText('Allowed'); await expect(page.locator('[data-step=access]')).toContainText('Refused') }
+    if (k === 5) await expect(page.locator('[data-step=write] tr[data-lit]')).toContainText('Glaze the blue mugsYes')
+    // Theo has not fetched yet, so his phone must still show the old list.
+    if (k === 7) { await expect(page.locator('[data-step=refetch]')).toContainText('Asking again'); await count(theo(page), 1) }
+  }
+  await count(theo(page), 2)
+  await to(page, 0)
+  await count(mika(page), 1)
+  await count(theo(page), 1)
+  await to(page, stepAt(8) + 0.3)
+  await count(theo(page), 2)
+  expect(problems).toEqual([])
+})
