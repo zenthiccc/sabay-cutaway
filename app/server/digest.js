@@ -60,3 +60,58 @@ export function formatTime(time) {
   const suffix = hours < 12 ? 'AM' : 'PM'
   return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${suffix}`
 }
+
+/** @type {Record<Kind, number>} */
+const ORDER = { event: 0, reminder: 1, todo: 2, countdown: 3 }
+
+/** @type {Record<Kind, string>} */
+const SINGLE_BODY = {
+  event: 'Event today',
+  reminder: 'Reminder due today',
+  todo: 'To-do due today',
+  countdown: 'Countdown: today is the day',
+}
+
+/** Where pressing a notification about one thing opens.
+ * @type {Record<Kind, (date: string) => string>} */
+const SCREEN = {
+  event: (date) => `/calendar?date=${date}`,
+  reminder: () => '/todos',
+  todo: () => '/todos',
+  countdown: () => '/countdowns',
+}
+
+/** How many things a notification names before "and N more". */
+const LISTED = 4
+
+/**
+ * The notification for what is due on `date`, or null when nothing is.
+ * Events come first in time order, then reminders, to-dos and countdowns.
+ * @param {DueItem[]} items
+ * @param {string} date
+ * @returns {Message | null}
+ */
+export function buildMessage(items, date) {
+  if (items.length === 0) return null
+  const sorted = [...items].sort(
+    (a, b) =>
+      ORDER[a.kind] - ORDER[b.kind] ||
+      (a.time ?? '99').localeCompare(b.time ?? '99') ||
+      a.title.localeCompare(b.title),
+  )
+  const tag = `due-${date}`
+
+  if (sorted.length === 1) {
+    const [item] = sorted
+    const body =
+      item.kind === 'event' && item.time ? `Event today at ${formatTime(item.time)}` : SINGLE_BODY[item.kind]
+    return { title: item.title, body, tag, url: SCREEN[item.kind](date) }
+  }
+
+  const lines = sorted
+    .slice(0, LISTED)
+    .map((item) => (item.time ? `${formatTime(item.time)} ${item.title}` : item.title))
+  const more = sorted.length - LISTED
+  if (more > 0) lines.push(`and ${more} more`)
+  return { title: `${sorted.length} things today`, body: lines.join('\n'), tag, url: '/' }
+}
