@@ -109,3 +109,33 @@ export function Memory({ person }: { person: Person }) {
     </div>
   )
 }
+
+const VERB: Record<LogEntry['method'], string> = { GET: 'asked for', PATCH: 'changed', POST: 'added to', DELETE: 'removed from' }
+export function Request() {
+  const words = useWords()
+  const title = useTitle()
+  const sent = useTrip((s) => s.facts.request)
+  const log = useLog().filter((e) => e.as === 'mika' || e.as === 'theo')
+  const body = sent?.body
+  return (
+    <div className="plate-in">
+      {words === 'plain' ? (
+        <>
+          <h3>From Mika’s phone</h3>
+          <dl className="letter" data-lit={sent ? true : undefined}>
+            <div><dt>Which to-do</dt><dd>{sent ? title : 'Nothing sent yet'}</dd></div>
+            <div><dt>What changed</dt><dd data-mark="before">{sent ? 'It is done now' : ' '}</dd></div>
+          </dl>
+          <h3>Other requests, a moment ago</h3>
+          <ul className="log">{log.slice(0, 3).map((e) => <li key={e.id}><span>{WHO[e.as]}’s phone {VERB[e.method]} {(TABLE_WORDS[e.table] ?? e.table).toLowerCase()}</span><em>{e.ms < 1 ? 'under 1' : Math.round(e.ms)} ms</em></li>)}</ul>
+        </>
+      ) : (
+        <>
+          <pre className="wire" data-mark="before" data-lit={sent ? true : undefined}>{sent ? `${sent.detail!.replace('?', '\n  ?')}\nauthorization: Bearer <mika>\n\n${JSON.stringify(body, null, 2)}` : 'No write yet.'}</pre>
+          <h3>Before it</h3>
+          <ul className="log">{log.slice(0, 3).map((e) => <li key={e.id}><code>{e.method} /{e.table}</code><em>{e.status}, {e.rows} rows, {e.ms.toFixed(1)} ms</em></li>)}</ul>
+        </>
+      )}
+    </div>
+  )
+}
