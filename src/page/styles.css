@@ -261,7 +261,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
 .links { margin-top: 24px; } .links h4 { font-size: 15px; color: var(--ink-2); font-weight: 520; } .links p { color: var(--ink-2); font-size: 15px; }
 .links ul { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; }
-.links button { padding: 4px 0; font-weight: 550; text-decoration: underline; text-decoration-color: #a3b1bb; text-underline-offset: 4px; text-align: left; } .links button:hover { text-decoration-color: currentColor; } .links .more { color: var(--ink-2); }
+.links button { padding: 4px 0; font-weight: 550; text-decoration: underline; text-decoration-color: #aeaeb2; text-underline-offset: 4px; text-align: left; } .links button:hover { text-decoration-color: currentColor; } .links .more { color: var(--ink-2); }
 .pane { height: 620px; overflow: auto; background: var(--deep); color: var(--pale); border-radius: 12px; padding: 22px 26px 22px 8px; font-size: 13.5px; line-height: 23px; overscroll-behavior: auto; }
 .pane .line { width: max-content; min-width: 100%; flex-wrap: wrap; } .pane .line[data-mark] { background: rgb(255 184 77 / .08); }
 .pane .line button { text-decoration: underline; text-decoration-color: #5d7485; text-underline-offset: 3px; color: inherit; } .pane .line button:hover { text-decoration-color: var(--light); }
