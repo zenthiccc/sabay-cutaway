@@ -90,3 +90,261 @@ function Card({
     </section>
   )
 }
+
+interface Data {
+  events: CalendarEvent[]
+  blocks: ScheduleBlock[]
+  todos: Todo[]
+  lists: TodoList[]
+  reminders: Reminder[]
+  countdowns: Countdown[]
+  labels: ScheduleLabel[]
+}
+
+function OwnerDay({
+  owner,
+  now,
+  data,
+  themeOf,
+}: {
+  owner: Profile
+  now: Now
+  data: Data
+  themeOf: (ownerId: string | null) => Theme | undefined
+}) {
+  const todoMutations = useRowMutations<Todo>('todos')
+  const reminderActions = useReminderActions()
+
+  const month = monthOf(now.today)
+  const grid = monthGrid(month)
+  const calendar = buildDayItems({
+    from: grid[0].date,
+    to: grid[grid.length - 1].date,
+    ownerIds: [owner.id],
+    events: data.events,
+    reminders: data.reminders,
+    todos: data.todos,
+    lists: data.lists,
+    countdowns: data.countdowns,
+  })
+  const onToday = calendar.get(now.today) ?? []
+
+  const timetable = todayBlocks(data.blocks, owner.id, now.weekday)
+  const routine = routineNow(data.blocks, owner.id, now.weekday, now.minutes)
+  const dueTodos = todosDueSoon(data.todos, data.lists, owner.id, now.today)
+  const dueReminders = remindersDueSoon(data.reminders, owner.id, now.today)
+  const labelOf = (layer: 'timetable' | 'routine') =>
+    data.labels.find((label) => label.owner_id === owner.id && label.layer === layer)?.label
+  const weekday = WEEKDAYS[now.weekday]
+  // A card for a part of the app the person has not set up is left out, and
+  // the others take its space.
+  const mine = data.blocks.filter((block) => block.owner_id === owner.id)
+  const hasTimetable = mine.some((block) => block.kind !== 'routine')
+  const hasRoutine = mine.some((block) => block.kind === 'routine')
+
+  return (
+    <section data-theme={owner.theme} aria-label={`${owner.display_name}'s day`} className="space-y-3">
+      <FillGrid>
+        <Card
+          icon={CalendarIcon}
+          title="Calendar"
+          subtitle={monthLabel(month)}
+          to="/calendar"
+          linkLabel="Open"
+        >
+          <div className="mt-3">
+            <MiniMonth month={month} today={now.today} days={calendar} themeOf={themeOf} />
+          </div>
+          <p className={subheading}>On today</p>
+          {onToday.length > 0 ? (
+            <ul className="divide-y divide-slate-100">
+              {onToday.slice(0, CARD_LIMIT).map((item) => (
+                <li key={item.key} className="flex items-baseline gap-3 py-2 text-sm">
+                  <span
+                    className={`min-w-0 flex-1 break-words ${
+                      item.done ? 'text-slate-400 line-through' : 'text-slate-900'
+                    }`}
+                  >
+                    {item.time && <span className="font-medium tabular-nums">{item.time} </span>}
+                    {item.title}
+                  </span>
+                  <span className="shrink-0 text-xs text-slate-500">{KIND_LABEL[item.kind]}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-3 text-sm text-slate-500">Nothing on the calendar today.</p>
+          )}
+        </Card>
+
+        {hasTimetable && (
+        <Card
+          icon={GridIcon}
+          title="Timetable"
+          subtitle={labelOf('timetable') ?? `Classes and blocks, ${weekday}`}
+          to="/schedule"
+          linkLabel="Open"
+        >
+          {timetable.length > 0 ? (
+            <ul className="mt-3 space-y-1.5">
+              {timetable.map((item) => {
+                const status = agendaStatus(item, now.minutes)
+                const past = status === 'past'
+                return (
+                  // Each block is a tile in the owner's colour. One that is
+                  // over is washed out, with its name crossed out.
+                  <li
+                    key={item.key}
+                    className={`flex items-baseline gap-3 rounded-lg px-3 py-2 text-sm ${
+                      past ? 'bg-accent-soft/40' : 'bg-accent-soft'
+                    } ${status === 'now' ? 'ring-1 ring-accent/40' : ''}`}
+                  >
+                    <span
+                      className={`w-28 shrink-0 text-xs tabular-nums ${
+                        past ? 'text-slate-400' : 'text-accent-ink'
+                      }`}
+                    >
+                      {item.time}
+                    </span>
+                    <span
+                      className={`min-w-0 flex-1 break-words ${
+                        past ? 'text-slate-400 line-through' : 'font-medium text-slate-900'
+                      }`}
+                    >
+                      {item.title}
+                      {item.place && (
+                        <span className={`font-normal ${past ? '' : 'text-slate-600'}`}> ({item.place})</span>
+                      )}
+                    </span>
+                    {status === 'now' && (
+                      <span className="shrink-0 rounded-md bg-accent-strong px-1.5 py-0.5 text-xs font-medium text-white">
+                        Now
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className={emptyText}>No classes or blocks on {weekday}.</p>
+          )}
+        </Card>
+        )}
+
+        {hasRoutine && (
+        <Card
+          icon={ScheduleIcon}
+          title="Daily routine"
+          subtitle={labelOf('routine') ?? `Hour by hour, ${weekday}`}
+          to="/schedule?view=routine"
+          linkLabel="Open"
+        >
+          {routine.timeline.length > 0 ? (
+            <>
+              <div className="mt-3">
+                <DayBar timeline={routine.timeline} now={now.minutes} />
+              </div>
+              {routine.current && (
+                <p className="mt-2 rounded-xl bg-accent-soft/60 px-3 py-2 text-sm text-slate-900">
+                  <span className="font-semibold text-accent-ink">Now </span>
+                  {routine.current.kind === 'free' ? 'Free' : routine.current.block?.title}
+                  <span className="text-slate-500"> until {formatTime(hmOf(routine.current.end))}</span>
+                </p>
+              )}
+              <p className={subheading}>Next</p>
+              {routine.upcoming.length > 0 ? (
+                <ul className="divide-y divide-slate-100">
+                  {routine.upcoming.slice(0, ROUTINE_AHEAD).map((segment) => (
+                    <li key={segment.block!.id} className="flex items-baseline gap-3 py-2 text-sm">
+                      <span className="w-28 shrink-0 text-xs text-slate-500 tabular-nums">
+                        {formatTimeRange(
+                          toHM(segment.block!.start_time),
+                          segment.block!.end_time && toHM(segment.block!.end_time),
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1 break-words text-slate-900">
+                        {segment.block!.title}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-3 text-sm text-slate-500">Nothing more planned today.</p>
+              )}
+            </>
+          ) : (
+            <p className={emptyText}>No daily routine for {weekday}.</p>
+          )}
+        </Card>
+        )}
+
+        <Card
+          icon={TodosIcon}
+          title="To-dos due soon"
+          subtitle={`Overdue or due within ${SOON_DAYS} days`}
+          to="/todos"
+          linkLabel="See all"
+        >
+          {dueTodos.length > 0 ? (
+            <ul className="mt-1 divide-y divide-slate-100">
+              {dueTodos.slice(0, CARD_LIMIT).map((todo) => (
+                <TodoRow
+                  key={todo.id}
+                  todo={todo}
+                  today={now.today}
+                  subjects={[]}
+                  onToggle={() =>
+                    todoMutations.update.mutate({
+                      id: todo.id,
+                      patch: { done: true, done_at: new Date().toISOString() },
+                    })
+                  }
+                  onSave={(patch) => todoMutations.update.mutate({ id: todo.id, patch })}
+                  onDelete={() => todoMutations.remove.mutate(todo.id)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className={emptyText}>Nothing due in the next {SOON_DAYS} days.</p>
+          )}
+          {dueTodos.length > CARD_LIMIT && (
+            <p className="pb-1 text-sm text-slate-500">
+              and {dueTodos.length - CARD_LIMIT} more on the To-dos screen
+            </p>
+          )}
+        </Card>
+
+        <Card
+          icon={BellIcon}
+          title="Reminders due soon"
+          subtitle={`Overdue or due within ${SOON_DAYS} days`}
+          to="/todos"
+          linkLabel="See all"
+        >
+          {dueReminders.length > 0 ? (
+            <ul className="mt-1 divide-y divide-slate-100">
+              {dueReminders.slice(0, CARD_LIMIT).map((reminder) => (
+                <ReminderRow
+                  key={reminder.id}
+                  reminder={reminder}
+                  today={now.today}
+                  onTick={() => reminderActions.tick(reminder, now.today)}
+                  onUndo={() => reminderActions.undo(reminder)}
+                  onSave={(values) => reminderActions.save(reminder, values)}
+                  onDelete={() => reminderActions.remove(reminder)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className={emptyText}>No reminders due in the next {SOON_DAYS} days.</p>
+          )}
+          {dueReminders.length > CARD_LIMIT && (
+            <p className="pb-1 text-sm text-slate-500">
+              and {dueReminders.length - CARD_LIMIT} more on the To-dos screen
+            </p>
+          )}
+        </Card>
+      </FillGrid>
+    </section>
+  )
+}
