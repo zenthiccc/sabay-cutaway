@@ -38,3 +38,20 @@ function PhoneFrame({ person }: { person: Person }) {
     </Device>
   )
 }
+
+/** Where a point inside the app is on the screen, while the phones stand side by side. */
+function onPhone(person: Person, at: Point): Point {
+  const { w, h } = screenSize()
+  const p = poseOf(person === 'mika' ? 0 : LAST, sceneAt(T.turn + 0.1), w, h, useStore.getState().front)
+  return { x: p.x + (APP.x + at.x - PHONE.w / 2) * p.s, y: p.y + (APP.y + at.y - PHONE.h / 2) * p.s }
+}
+/** The line a save takes across the map, from one phone to the other. */
+function route(part = [0, 1]): Point[] {
+  const cables = [...document.querySelectorAll<SVGPathElement>('.map path[data-route]')]
+  return Array.from({ length: 33 }, (_, i) => alongRoute(cables, mix(part[0], part[1], i / 32)))
+}
+function alongRoute(cables: SVGPathElement[], t: number): Point {
+  const f = clamp(t) * cables.length, i = Math.min(cables.length - 1, Math.floor(f))
+  const p = cables[i].getPointAtLength(cables[i].getTotalLength() * (f - i))
+  return { x: p.x, y: p.y }
+}
