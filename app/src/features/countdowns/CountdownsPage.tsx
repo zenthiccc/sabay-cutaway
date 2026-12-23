@@ -148,3 +148,79 @@ function CountdownCard({
     </article>
   )
 }
+
+export function CountdownsPage() {
+  const countdowns = useRows<Countdown>('countdowns')
+  const { insert, update, remove } = useRowMutations<Countdown>('countdowns')
+  const [creating, setCreating] = useState(false)
+  const today = todayISO()
+
+  if (countdowns.isPending) return <Loading what="countdowns" />
+  if (countdowns.isError) {
+    return <LoadError what="your countdowns" onRetry={() => void countdowns.refetch()} />
+  }
+
+  const sorted = sortCountdowns(countdowns.data, today)
+  const nextUp = sorted.find((row) => row.target_date >= today)
+  const card = (countdown: Countdown, featured: boolean) => (
+    <CountdownCard
+      key={countdown.id}
+      countdown={countdown}
+      today={today}
+      featured={featured}
+      onSave={(values) => update.mutate({ id: countdown.id, patch: values })}
+      onDelete={() => remove.mutate(countdown.id)}
+    />
+  )
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Countdowns</h1>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className={`inline-flex items-center gap-1 ${quietButton}`}
+        >
+          <PlusIcon className="size-4" />
+          New countdown
+        </button>
+      </div>
+
+      {creating && (
+        <Dialog title="New countdown" onClose={() => setCreating(false)}>
+          <CountdownForm
+            submitLabel="Add countdown"
+            onCancel={() => setCreating(false)}
+            onSubmit={(values) => {
+              insert.mutate({
+                id: crypto.randomUUID(),
+                ...values,
+                created_at: new Date().toISOString(),
+              })
+              setCreating(false)
+            }}
+          />
+        </Dialog>
+      )}
+
+      {sorted.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="text-sm text-slate-600">
+            Nothing to count down to yet. Add a date you are both looking forward to.
+          </p>
+          <button type="button" onClick={() => setCreating(true)} className={`mt-4 ${primaryButton}`}>
+            Add a countdown
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {nextUp && card(nextUp, true)}
+          <FillGrid minWidth="14rem">
+            {sorted.filter((countdown) => countdown.id !== nextUp?.id).map((countdown) => card(countdown, false))}
+          </FillGrid>
+        </div>
+      )}
+    </div>
+  )
+}
