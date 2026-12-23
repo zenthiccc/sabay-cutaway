@@ -36,3 +36,31 @@ export function setUp(origin) {
   )
   return { db }
 }
+
+/**
+ * Sends one notification. A device the push service says is gone (the app was
+ * removed, or notifications turned off in the phone's settings) is deleted.
+ * @param {import('@supabase/supabase-js').SupabaseClient} db
+ * @param {Device} device
+ * @param {import('./digest.js').Message} message
+ * @returns {Promise<'sent' | 'removed' | 'failed'>}
+ */
+export async function send(db, device, message) {
+  try {
+    await webpush.sendNotification(
+      { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
+      JSON.stringify(message),
+      // Worth showing for the rest of the morning if the phone is offline.
+      { TTL: 6 * 60 * 60, urgency: 'normal' },
+    )
+    return 'sent'
+  } catch (error) {
+    const status = /** @type {{ statusCode?: number }} */ (error).statusCode
+    if (status === 404 || status === 410) {
+      await db.from('push_subscriptions').delete().eq('endpoint', device.endpoint)
+      return 'removed'
+    }
+    console.error('push failed', status, error instanceof Error ? error.message : error)
+    return 'failed'
+  }
+}
