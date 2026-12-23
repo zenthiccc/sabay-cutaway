@@ -65,8 +65,8 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .mute, .up, .down { left: -3.5px; width: 6px; } .mute { top: 178px; height: 34px; } .up { top: 244px; height: 62px; } .down { top: 322px; height: 62px; }
 .power { right: -3.5px; width: 6px; top: 268px; height: 102px; background: linear-gradient(270deg, #6d7175, #36393c); }
 .body { position: absolute; inset: 0; border-radius: 74px; backface-visibility: hidden; outline: 1px solid transparent;
-  background: linear-gradient(90deg, #a4a8ac, #4a4e52 1.2%, #2f3235 3%, #2f3235 97%, #4a4e52 98.8%, #a4a8ac); }
-.body::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#b4b8bb, transparent 1.2%, transparent 98.8%, #85898d); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+  background: linear-gradient(90deg, #55585d, #27292c 1%, #141517 3%, #141517 97%, #27292c 99%, #55585d); }
+.body::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#5c5f64, transparent .9%, transparent 99.1%, #46484c); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 .body::after { content: ''; position: absolute; inset: 4.5px; border-radius: 69.5px; background: #000; box-shadow: 0 0 0 1px #17191b, inset 0 0 2px 1px rgb(255 255 255 / .1); }
 .screen { position: absolute; z-index: 1; inset: 19.5px; border-radius: 55px; overflow: hidden; background: #fff; isolation: isolate; }
 @supports (corner-shape: superellipse(1.35)) {
