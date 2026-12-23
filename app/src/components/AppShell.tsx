@@ -234,3 +234,32 @@ function NotificationsMenu() {
     </details>
   )
 }
+
+function AccountMenu() {
+  const { me } = useMembers()
+  const menu = useMenu()
+
+  return (
+    // Always in the signed-in person's own colours, whoever is being viewed.
+    <details {...menu.props} data-theme={me.theme} className="relative">
+      <summary
+        aria-label="Account"
+        className={`grid size-9 cursor-pointer list-none place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink [&::-webkit-details-marker]:hidden ${focusRing}`}
+      >
+        {me.display_name.charAt(0).toUpperCase()}
+      </summary>
+      <div className="fade-in absolute right-0 z-20 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+        <p className="px-2 py-1 text-sm text-slate-500">
+          Signed in as <span className="font-medium text-slate-900">{me.display_name}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => void supabase.auth.signOut()}
+          className="mt-1 w-full rounded-lg px-2 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Sign out
+        </button>
+      </div>
+    </details>
+  )
+}
