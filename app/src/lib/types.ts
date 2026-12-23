@@ -107,3 +107,16 @@ export interface ScheduleLabel {
   created_at: string
   updated_at: string
 }
+
+/** Something that happens on one date. */
+export interface CalendarEvent {
+  id: string
+  owner_id: string
+  title: string
+  date: string
+  start_time: string | null
+  end_time: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
