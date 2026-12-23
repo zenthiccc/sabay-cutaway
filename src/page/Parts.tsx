@@ -74,3 +74,20 @@ function Field() {
     </div>
   )
 }
+
+function Links({ ids, title, none }: { ids: string[]; title: string; none: string }) {
+  const words = useStore((s) => s.words)
+  const [all, setAll] = useState(false)
+  const shown = all ? ids : ids.slice(0, 8)
+  return (
+    <div className="links">
+      <h4>{title}</h4>
+      {ids.length === 0 ? <p>{none}</p> : (
+        <ul>
+          {shown.map((id) => <li key={id}><button type="button" onClick={() => openPart(id)}>{titleOf(id, partOf(id)!.name, words)}</button></li>)}
+          {ids.length > 8 && <li><button type="button" className="more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `${ids.length - 8} more`}</button></li>}
+        </ul>
+      )}
+    </div>
+  )
+}
