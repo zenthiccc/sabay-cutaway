@@ -42,4 +42,12 @@ describe('the in-browser database', () => {
     expect(heard).toEqual(['todos'])
     stop(); stopTrace()
   })
+  it('refuses one write when asked to and changes nothing', async () => {
+    server.failNextWrite = true
+    const before = await server.peek('select count(*)::int as n from countdowns')
+    const res = await server.request({ as: 'theo', method: 'POST', table: 'countdowns', body: { title: 'x', target_date: '2030-01-01' } })
+    expect(res.error).not.toBeNull()
+    expect(await server.peek('select count(*)::int as n from countdowns')).toEqual(before)
+    expect(server.failNextWrite).toBe(false)
+  })
 })
