@@ -48,9 +48,3 @@ export function openPart(id: string) {
   const hash = `#/part/${encodeURIComponent(id)}`
   if (hash !== location.hash) history.pushState(null, '', hash)
 }
-
-/** How dark the room is, from 0 to 1, so the bar can match it. */
-export function setRoom(v: number) {
-  document.querySelector<HTMLElement>('.bar')?.style.setProperty('--room', v.toFixed(3))
-  if (useStore.getState().dark !== v > 0.5) patch({ dark: v > 0.5 })
-}
