@@ -264,3 +264,13 @@ test('a message on the phone keeps clear of the tabs', async ({ page }) => {
   const tabs = await mika(page).getByRole('navigation', { name: 'Main' }).last().evaluate((e) => e.getBoundingClientRect().top)
   expect(tabs - bottom).toBeGreaterThanOrEqual(12)
 })
+
+test('Back to the plain address closes the part that was opened', async ({ page }) => {
+  await open(page)
+  const heading = page.locator('.about h3')
+  await expect(heading).toHaveText('One to-do')
+  await page.getByRole('group', { name: 'Good places to start' }).getByRole('button').nth(5).click()
+  await expect(heading).not.toHaveText('One to-do')
+  await page.goBack()
+  await expect(heading).toHaveText('One to-do')
+})
