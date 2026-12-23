@@ -87,3 +87,15 @@ export async function startOver() {
   useTrip.setState({ tapped: null, facts: {} })
   if (wanted >= 0 && wanted < STEPS.length) reach(wanted)
 }
+
+/** One more tick, for the map. When nothing is left to tick, the week is put back first. */
+export async function tickAgain() {
+  const { mika, theo } = useStore.getState().phones
+  mika?.tidy()
+  theo?.tidy()
+  for (let i = 0; mika && i < 24; i++) {
+    if (i === 8) await startOver()
+    if (mika.tickOne(componentNames)) { extra = true; return }
+    await new Promise((r) => setTimeout(r, 100))
+  }
+}
