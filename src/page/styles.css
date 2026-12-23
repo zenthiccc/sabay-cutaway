@@ -215,7 +215,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 
 /* Morning */
 .morning { height: calc(340svh + 100lvh); position: relative; z-index: 1; margin-top: -100lvh; --e: 0; --day: 0; --sun: 0; --before: 1; --after: 0; --arrive: 0; --glow: 0; }
-.morning .pin { background: color-mix(in oklab, var(--paper) calc(var(--day) * 100%), var(--deep)); }
+.morning .pin { background: var(--deep); }
 .glow { position: absolute; inset: 0; opacity: var(--glow); mix-blend-mode: screen; background: radial-gradient(90% 75% at 52% 108%, #ffb84d, #b8653a 32%, #4a3a52 62%, transparent 100%); }
 .sun { position: absolute; left: 50%; top: calc(108% - 88% * var(--sun)); width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #ffc15e; scale: calc(1 + var(--sun) * 3.4); opacity: calc(min(1, var(--sun) * 40) * (1 - .15 * var(--day))); box-shadow: 0 0 22px 7px rgb(255 178 64 / .5); }
 .morning .says { position: absolute; left: var(--side); top: 50svh; width: min(36vw, 540px); }
