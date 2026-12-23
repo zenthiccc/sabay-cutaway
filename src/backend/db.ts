@@ -52,3 +52,17 @@ export const ANNOUNCE = `
     end loop;
   end $$;
 `
+
+const quote = (name: string) => `"${name.replace(/"/g, '""')}"`
+
+export async function fill(db: Pick<PGlite, 'query'>, today?: string) {
+  for (const [table, rows] of seedRows(today)) {
+    for (const row of rows) {
+      const names = Object.keys(row)
+      await db.query(
+        `insert into public.${quote(table)} (${names.map(quote).join(', ')}) values (${names.map((_, i) => `$${i + 1}`).join(', ')})`,
+        Object.values(row),
+      )
+    }
+  }
+}
