@@ -222,3 +222,14 @@ test('a replay starts from the first screen, whatever the phones were left showi
     await count(theo(page), 2)
   }
 })
+
+test('coming back to the window does not undo the save being held', async ({ page }) => {
+  await open(page)
+  await to(page, stepAt(2) + 0.3)
+  await count(mika(page), 2)
+  // As if the visitor had been away for a minute, which is longer than the app trusts its copy.
+  await mika(page).locator('body').evaluate(() => { const now = Date.now; Date.now = () => now() + 60_000; window.dispatchEvent(new Event('visibilitychange')) })
+  await page.waitForTimeout(1000)
+  await count(mika(page), 2)
+  await count(theo(page), 1)
+})
