@@ -138,3 +138,54 @@ describe('tickOff and undoTick', () => {
     expect({ ...ticked, ...undoTick(ticked) }).toEqual(before)
   })
 })
+
+describe('byDue', () => {
+  it('sorts by date, then title, with undated reminders last', () => {
+    const sorted = [
+      reminder({ title: 'B undated', anchor_date: null, due_date: null }),
+      reminder({ title: 'Later', due_date: '2026-12-01' }),
+      reminder({ title: 'A undated', anchor_date: null, due_date: null }),
+      reminder({ title: 'Sooner', due_date: '2026-11-09' }),
+    ].sort(byDue('2026-11-15'))
+    expect(sorted.map((item) => item.title)).toEqual(['Sooner', 'Later', 'A undated', 'B undated'])
+  })
+
+  it('keeps a reminder ticked today where it was before the tick', () => {
+    const tickedAt = new Date(2026, 10, 15, 12).toISOString()
+    const reminders = [
+      reminder({ title: 'First', due_date: '2026-11-19' }),
+      // Was due on the 20th; the tick moved it to December.
+      reminder({ title: 'Ticked', due_date: '2026-12-20', last_due: '2026-11-20', last_done_at: tickedAt }),
+      reminder({ title: 'Last', due_date: '2026-11-22' }),
+      // Had no date before its first tick, so it stays with the undated ones.
+      reminder({ title: 'Started', anchor_date: '2026-11-15', due_date: '2026-12-15', last_done_at: tickedAt }),
+    ]
+    const titles = (today: string) => [...reminders].sort(byDue(today)).map((item) => item.title)
+    expect(titles('2026-11-15')).toEqual(['First', 'Ticked', 'Last', 'Started'])
+    // The day after, it takes its new place.
+    expect(titles('2026-11-16')).toEqual(['First', 'Last', 'Started', 'Ticked'])
+  })
+})
+
+describe('isTicked', () => {
+  it('shows a repeating reminder as ticked only on the day it was ticked', () => {
+    // Midday local time, so the local calendar date is the same in any zone.
+    const tickedAt = new Date(2026, 10, 15, 12).toISOString()
+    const ticked = reminder({ due_date: '2026-12-09', last_due: '2026-11-09', last_done_at: tickedAt })
+    expect(isTicked(ticked, '2026-11-15')).toBe(true)
+    expect(isTicked(ticked, '2026-11-16')).toBe(false)
+    expect(isTicked(reminder(), '2026-11-15')).toBe(false)
+  })
+
+  it('shows a reminder that had no date as ticked on the day of its first tick', () => {
+    const tickedAt = new Date(2026, 10, 15, 12).toISOString()
+    const started = reminder({ anchor_date: '2026-11-15', due_date: '2026-12-15', last_done_at: tickedAt })
+    expect(isTicked(started, '2026-11-15')).toBe(true)
+    expect(isTicked(started, '2026-11-16')).toBe(false)
+  })
+
+  it('keeps a one-time reminder ticked', () => {
+    const once = reminder({ repeat: 'once', done_at: '2026-11-01T00:00:00Z' })
+    expect(isTicked(once, '2026-12-25')).toBe(true)
+  })
+})
