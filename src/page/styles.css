@@ -39,7 +39,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .words button[aria-pressed=true] { opacity: 1; background: color-mix(in srgb, currentColor 13%, transparent); }
 
 /* The story */
-.story { position: relative; --dark: 0; --map: 0; --stack: 0; --gone: 0; }
+.story { position: relative; --map: 0; --stack: 0; --gone: 0; }
 .light { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; z-index: 15; pointer-events: none; }
 /* These three share a screen with their neighbours, so one is arriving while the last one leaves. */
 .inside { position: relative; z-index: 1; margin-top: -100lvh; background: linear-gradient(transparent 100lvh, var(--deep) 100lvh); pointer-events: none; }
