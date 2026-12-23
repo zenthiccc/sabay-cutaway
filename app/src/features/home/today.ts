@@ -72,3 +72,40 @@ export function routineNow(
     upcoming: timeline.filter((segment) => segment.kind === 'block' && segment.start > minutes),
   }
 }
+
+/** A person's open to-dos that are overdue or due soon, soonest first. */
+export function todosDueSoon(
+  todos: readonly Todo[],
+  lists: readonly TodoList[],
+  ownerId: string,
+  today: string,
+): Todo[] {
+  const listIds = new Set(lists.filter((list) => list.owner_id === ownerId).map((list) => list.id))
+  const limit = addDays(today, SOON_DAYS)
+  return sortOpen(
+    todos.filter(
+      (todo) => !todo.done && todo.due_date !== null && todo.due_date <= limit && listIds.has(todo.list_id),
+    ),
+  )
+}
+
+/**
+ * A person's reminders that are overdue or due soon, soonest first. One ticked
+ * today stays in the list so the tick can be undone. One with no date is never
+ * due, so it is left to the To-dos screen.
+ */
+export function remindersDueSoon(
+  reminders: readonly Reminder[],
+  ownerId: string,
+  today: string,
+): Reminder[] {
+  const limit = addDays(today, SOON_DAYS)
+  return reminders
+    .filter((reminder) => {
+      if (reminder.owner_id !== ownerId) return false
+      const due = reminder.due_date !== null && reminder.due_date <= limit
+      if (reminder.repeat === 'once') return reminder.done_at === null && due
+      return due || isTicked(reminder, today)
+    })
+    .sort(byDue(today))
+}
