@@ -15,3 +15,20 @@ interface Trip {
   facts: Partial<Record<StepKey, TraceEvent>>
 }
 export const useTrip = create<Trip>(() => ({ tapped: null, facts: {} }))
+
+const HELD: StepName[] = ['request', 'access', 'write', 'announce']
+const waiting = new Map<string, () => void>()
+const passed = new Set<StepKey>()
+let state: 'ready' | 'running' | 'over' | 'resetting' = 'ready'
+let wanted = -1
+/** The map ticked something, outside the story. */
+let extra = false
+let stopTrace: (() => void) | null = null
+let openGate: (() => void) | null = null
+
+const hold = (key: StepKey) => (passed.has(key) || state !== 'running' ? undefined : new Promise<void>((resolve) => waiting.set(key, resolve)))
+function release(key: StepKey) {
+  passed.add(key)
+  waiting.get(key)?.()
+  waiting.delete(key)
+}
