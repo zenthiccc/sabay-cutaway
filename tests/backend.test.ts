@@ -50,4 +50,12 @@ describe('the in-browser database', () => {
     expect(await server.peek('select count(*)::int as n from countdowns')).toEqual(before)
     expect(server.failNextWrite).toBe(false)
   })
+  it("feeds the app's own morning message", async () => {
+    await server.reset()
+    const today = todayISO()
+    const items = await dueItems(createDemoClient(async () => server, 'service') as never, MIKA, today)
+    const message = buildMessage(items, today)!
+    expect(message.title).toBe('4 things today')
+    expect(message.body).toContain('10:00 AM Coffee with Ana')
+  })
 })
