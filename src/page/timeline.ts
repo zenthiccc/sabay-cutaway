@@ -32,10 +32,10 @@ export interface Scene {
   open: number
   turn: number
   system: number
-  /** The story is over and the light goes out of the room. */
+  /** The story is over and the stage empties. */
   out: number
-  /** 0 outside the app, 1 inside it. */
-  dark: number
+  /** 0 outside the app, 1 among its layers. */
+  inside: number
   /** The step of the save that is due, -1 before the tap and 9 once it is over. */
   step: number
   act: 'hero' | 'tap' | 'stack' | 'layers' | 'turn' | 'system'
@@ -70,7 +70,7 @@ export function sceneAt(u: number): Scene {
     hero: 1 - ease(u, 0.12, T.tap - 0.12),
     stack: ease(split, 0, 1) * (1 - ease(join, 0, 1)),
     open: ease(u, T.tapEnd, T.tapEnd + 0.12),
-    dark: Math.max(out, ease(u, T.tapEnd - 0.05, T.tapEnd + 0.45) * (1 - ease(u, stepAt(LAST) - 0.42, stepAt(LAST) - 0.02))),
+    inside: ease(u, T.tapEnd - 0.05, T.tapEnd + 0.45) * (1 - ease(u, stepAt(LAST) - 0.42, stepAt(LAST) - 0.02)),
     act: system > 0.5 ? 'system' : turn > 0.5 ? 'turn' : u < T.tap - 0.3 ? 'hero' : u < T.tapEnd ? 'tap' : u < T.first - 0.35 ? 'stack' : 'layers',
   }
 }

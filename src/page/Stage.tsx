@@ -210,8 +210,7 @@ export function Stage() {
     if (sc.act === 'hero') circle.current = mika?.nextCircle() ?? circle.current
     patch({ act: sc.act, step: sc.step })
     reach(sc.step)
-    el.style.setProperty('--dark', sc.dark.toFixed(3))
-    el.style.setProperty('--beam', u < T.turn ? sc.dark.toFixed(3) : '0')
+    el.style.setProperty('--beam', sc.inside.toFixed(3))
     el.style.setProperty('--map', ease(u, T.system - 0.5, T.system + 0.3).toFixed(3))
     el.style.setProperty('--gone', ease(sc.out, 0, 0.7).toFixed(3))
     el.style.setProperty('--stack', sc.stack.toFixed(3))

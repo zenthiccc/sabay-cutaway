@@ -25,9 +25,9 @@ describe('the story', () => {
       expect(p.y - (size.h * p.s) / 2).toBeGreaterThan(40)
     }
   })
-  it('is light outside the app and dark inside', () => {
-    expect([0, T.tap, stepAt(LAST) + 0.2, T.turn, T.end].map((u) => sceneAt(u).dark)).toEqual([0, 0, 1 - 1, 0, 0])
-    expect([T.stack, stepAt(1), stepAt(4), stepAt(7)].map((u) => sceneAt(u).dark)).toEqual([1, 1, 1, 1])
+  it('lights the beam only among the layers', () => {
+    expect([0, T.tap, stepAt(LAST) + 0.2, T.turn, T.end].map((u) => sceneAt(u).inside)).toEqual([0, 0, 0, 0, 0])
+    expect([T.stack, stepAt(1), stepAt(4), stepAt(7)].map((u) => sceneAt(u).inside)).toEqual([1, 1, 1, 1])
   })
   it('only stops at resting places when motion is unwanted', () => {
     for (let u = 0; u < T.end; u += 0.05) { const sc = sceneAt(restOf(u)); expect(sc.c % 1).toBeCloseTo(0, 5); expect([0, 1]).toContain(Math.round(sc.turn * 1000) / 1000) }
