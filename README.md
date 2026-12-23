@@ -17,3 +17,17 @@ A switch at the top changes every explanation between plain words and technical 
 data is put back, ready to be followed again.
 
 *Sabay* is Tagalog for "together" or "at the same time".
+
+## What is real
+
+Nothing here is a video or a mock-up, but it does run without a server, so some things are stand-ins.
+
+| Real | Stand-in |
+|---|---|
+| The planner's own React and TypeScript code, in `app/` | Supabase's hosted API, replaced by `src/backend/` |
+| Postgres, running in the browser through PGlite | Realtime: Postgres `NOTIFY` passed between the two phones |
+| The app's own migrations and row-level security rules | Sign-in: each phone is already signed in |
+| The morning message, written by the server's own code | Push delivery: the message is shown, not sent |
+
+Only one file of the app is swapped: `app/src/lib/supabase.ts`. The app behind this is private and used daily by two
+people. Its name, colours, typeface, icon and data are changed here, and Mika, Theo and their week are made up.
