@@ -163,3 +163,18 @@ export function Morning() {
     </section>
   )
 }
+
+export function Closing() {
+  const words = useStore((s) => s.words)
+  return (
+    <footer className="closing">
+      <h2>{words === 'plain' ? 'What is real, and what is standing in' : 'What runs, and what is stubbed'}</h2>
+      <table>
+        <thead><tr><th>Real</th><th>Standing in</th></tr></thead>
+        <tbody>{HONEST.map((r) => <tr key={r.real.plain}><td>{r.real[words]}</td><td>{r.standIn[words]}</td></tr>)}</tbody>
+      </table>
+      <p>The app behind this is private and used every day by two people. Mika, Theo and their week are made up. The map of its {parts.length} parts is generated from the source, so it cannot drift from the code.</p>
+      <p className="by">Designed and built by <a href="https://josephduronjr.vercel.app" target="_blank" rel="noreferrer">Joseph Duron Jr.</a></p>
+    </footer>
+  )
+}
