@@ -31,3 +31,65 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything here answers something the person did: a tap, a switch
+   of person, an overlay opening. Nothing animates on its own.
+   --------------------------------------------------------------------------- */
+
+/* Colours ease instead of snapping, which is what makes switching between the
+   mango and sea dashboards, hovering and ticking things off feel smooth.
+   It sits in the base layer so that any transition utility on an element
+   (a progress bar's width, the timetable's height) replaces it: outside a
+   layer it would beat every utility, whatever its specificity. */
+@layer base {
+  :where(#root *) {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      box-shadow 200ms ease,
+      opacity 200ms ease,
+      transform 150ms ease;
+  }
+}
+
+/* A screen, a month or a day of the schedule coming into view. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+/* A card joining a row of FillGrid. It grows from no width while the cards
+   already there shrink at the same pace, so together they never need more than
+   the row and nothing wraps on the way. Only at laptop width: below it the
+   cards stack, and a new one just fades in. */
+@keyframes card-join {
+  from {
+    flex-basis: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  to {
+    overflow: hidden;
+  }
+}
+
+@media (width >= 64rem) {
+  .fill-card.eased {
+    transition: flex-basis 300ms ease;
+  }
+
+  .fill-card.joining {
+    animation:
+      fade-in 180ms ease-out,
+      card-join 300ms ease;
+  }
+}
