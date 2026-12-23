@@ -116,3 +116,47 @@ function useNews(): Line[] {
   }, [server, on])
   return lines
 }
+
+function YourTurn() {
+  const words = useStore((s) => s.words)
+  const server = useStore((s) => s.server)
+  const mika = useStore((s) => s.phones.mika)
+  const front = useStore((s) => s.front)
+  const act = useStore((s) => s.act)
+  const news = useNews()
+  useFlights(act)
+  const [fails, setFails] = useState(false)
+  const [offline, setOffline] = useState(false)
+  useEffect(() => onTrace((e) => { if (e.step === 'refused') setFails(false) }), [])
+  const signal = (off: boolean) => { setOffline(off); patch({ offline: off }); server?.setOffline('mika', off); mika?.setOnline(!off) }
+  // A small screen only has room for the top of the phone, so bring the list there.
+  const theo = useStore((s) => s.phones.theo)
+  const showLists = () => { if (isSmall(innerWidth)) { mika?.showList(); theo?.showList() } }
+  useEffect(() => { if (act === 'turn') showLists() }, [act, mika, theo])
+  // Faults stay in this chapter. Scrolling on lets anything that was waiting go through.
+  const here = act === 'turn'
+  useEffect(() => {
+    if (here || !server) return
+    setFails(false); setOffline(false); patch({ offline: false })
+    server.failNextWrite = false
+    if (server.isOffline('mika')) { server.setOffline('mika', false); mika?.setOnline(true) }
+  }, [here, server, mika])
+  return (
+    <>
+      <h2>{words === 'plain' ? 'Now try to break it' : 'Now inject a fault'}</h2>
+      <p>{words === 'plain' ? 'Both phones are yours. Tick something, add something, then make the next save fail and see what the app does about it. Saves are slowed a little so you can follow them.' : 'Both clients are live. Refuse the next write or cut the network, then watch the rollback and the paused mutation. Requests are delayed about a second so you can follow them.'}</p>
+      <div className="switches">
+        <label><input type="checkbox" role="switch" checked={fails} disabled={!server} onChange={(e) => { setFails(e.target.checked); server!.failNextWrite = e.target.checked }} /><i />{words === 'plain' ? 'Make the next save fail' : 'Refuse the next write'}</label>
+        <label><input type="checkbox" role="switch" checked={offline} disabled={!mika} onChange={(e) => signal(e.target.checked)} /><i />{words === 'plain' ? 'Cut Mika’s signal' : 'Take client A offline'}</label>
+      </div>
+      <div className="acts">
+        <button type="button" className="which" onClick={() => { patch({ front: front === 'mika' ? 'theo' : 'mika' }); redraw() }}>Show {front === 'mika' ? 'Theo' : 'Mika'}’s phone</button>
+        <button type="button" disabled={!server} onClick={() => { setFails(false); setOffline(false); patch({ offline: false }); void startOver().then(showLists) }}>Start over</button>
+      </div>
+      <ol className="news" aria-live="polite" aria-label="What just happened">
+        {news.length === 0 && <li><i />Waiting for you to change something.</li>}
+        {news.map((l) => <li key={l.id}><i data-who={l.who ?? undefined} />{l.text}</li>)}
+      </ol>
+    </>
+  )
+}
