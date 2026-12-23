@@ -186,3 +186,30 @@ dialog.overlay[open]::backdrop {
     }
   }
 }
+
+/* Collapsible sections ("Completed", "Later") open and close with their height. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+details.reveal::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 220ms ease,
+    content-visibility 220ms allow-discrete;
+}
+
+details.reveal[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
