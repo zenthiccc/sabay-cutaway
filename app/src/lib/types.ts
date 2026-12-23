@@ -36,3 +36,10 @@ export interface Todo {
   created_at: string
   updated_at: string
 }
+
+export interface Countdown {
+  id: string
+  title: string
+  target_date: string
+  created_at: string
+}
