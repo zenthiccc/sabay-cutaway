@@ -172,6 +172,37 @@ test('the phone has the proportions of the real one, and the app sits inside its
   expect(await tabs.evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBe(34)
 })
 
+test('the story stays black, and the bar turns light when the white part reaches it', async ({ page }) => {
+  await open(page)
+  const bar = page.locator('.bar')
+  const under = (selector: string) => page.locator(selector).evaluate((e) => getComputedStyle(e).backgroundColor)
+  for (const u of [0, T.stack, T.turn + 0.2, T.end]) {
+    await to(page, u)
+    expect(await under('.stage')).toBe('rgb(0, 0, 0)')
+    await expect(bar).toHaveAttribute('data-dark')
+  }
+  expect(await under('.morning .pin')).toBe('rgb(0, 0, 0)')
+  expect(await under('.parts')).toBe('rgb(245, 245, 247)')
+  const edge = (gap: number) => page.evaluate((g) => scrollTo({ top: document.querySelector('.parts')!.getBoundingClientRect().top + scrollY - g, behavior: 'instant' }), gap)
+  await edge(300)
+  await expect(bar).toHaveAttribute('data-dark')
+  await edge(0)
+  await expect(bar).not.toHaveAttribute('data-dark')
+  await edge(300)
+  await expect(bar).toHaveAttribute('data-dark')
+  // Jumping right past the part, in both directions. The page is made longer first, so the end is well below it.
+  await page.locator('.closing').evaluate((e) => { (e as HTMLElement).style.paddingBottom = '300vh' })
+  await to(page, 0)
+  await expect(bar).toHaveAttribute('data-dark')
+  await page.waitForTimeout(500)
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  await expect(bar).not.toHaveAttribute('data-dark')
+  expect(await under('html')).toBe('rgb(245, 245, 247)')
+  await to(page, 0)
+  await expect(bar).toHaveAttribute('data-dark')
+  expect(await under('html')).toBe('rgb(0, 0, 0)')
+})
+
 test('the phones keep the depth of the real one at every size', async ({ page }) => {
   await open(page)
   // 7.85 mm deep for 71.5 mm across.
