@@ -17,4 +17,8 @@ describe('what the cutaway says is true of the code', () => {
     const ends = new Set([...NODES.map((n) => n.key), 'mika', 'theo'])
     for (const c of CABLES) expect(ends.has(c.from) && ends.has(c.to)).toBe(true)
   })
+  it('counts tables and policies as claimed', () => {
+    expect(Object.keys(tables)).toHaveLength(9)
+    for (const [name, t] of Object.entries(tables)) { expect(t.policies.length, name).toBe(1); expect(t.policies[0].sql).toContain('is_member()') }
+  })
 })
