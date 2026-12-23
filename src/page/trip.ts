@@ -57,3 +57,13 @@ function begin(): boolean {
   setTimeout(press, 140)
   return true
 }
+
+function finish() {
+  for (const { key } of STEPS) release(key)
+  openGate?.()
+  stopTrace?.()
+  stopTrace = null
+  const { server } = useStore.getState()
+  if (server) server.beforeRead = null
+  state = 'over'
+}
