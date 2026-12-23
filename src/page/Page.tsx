@@ -17,6 +17,9 @@ function Bar() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#f5f5f7')
   }, [dark])
   return (
+    <>
+    {/* Safari on iOS colours the strip behind the clock from what is fixed below it, and looks again only when that is a new element. */}
+    <i key={String(dark)} className="edge" data-dark={dark || undefined} aria-hidden="true" />
     <header className="bar" data-dark={dark || undefined}>
       <button type="button" className="brand" onClick={() => scrollToId('story')}><img src="/sabay-icon.svg" alt="" width="26" height="26" />Sabay</button>
       <nav aria-label="Chapters">{PLACES.map(([id, name]) => <button key={id} type="button" onClick={() => scrollToId(id)}>{name}</button>)}</nav>
@@ -24,6 +27,7 @@ function Bar() {
         {(['plain', 'technical'] as const).map((w) => <button key={w} type="button" aria-pressed={words === w} onClick={() => patch({ words: w })}>{w === 'plain' ? 'Plain words' : 'Technical'}</button>)}
       </div>
     </header>
+    </>
   )
 }
 
