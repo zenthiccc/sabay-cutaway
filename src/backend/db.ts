@@ -66,3 +66,16 @@ export async function fill(db: Pick<PGlite, 'query'>, today?: string) {
     }
   }
 }
+
+export async function openDatabase(): Promise<PGlite> {
+  const { PGlite } = await import('@electric-sql/pglite')
+  const db = new PGlite()
+  await db.exec(PLATFORM)
+  await db.query('insert into auth.users (id, email) values ($1, $2), ($3, $4), ($5, $6)', [
+    MIKA, 'mika@example.com', THEO, 'theo@example.com', STRANGER, 'stranger@example.com',
+  ])
+  for (const sql of MIGRATIONS) await db.exec(sql)
+  await db.transaction((tx) => fill(tx as unknown as PGlite))
+  await db.exec(ANNOUNCE)
+  return db
+}
