@@ -34,3 +34,27 @@ describe('addDays', () => {
     expect(addDays('2028-02-28', 2)).toBe('2028-03-01')
   })
 })
+
+describe('daysLeftLabel', () => {
+  it('pluralises and handles today and the past', () => {
+    expect(daysLeftLabel(9)).toBe('9 days left')
+    expect(daysLeftLabel(1)).toBe('1 day left')
+    expect(daysLeftLabel(0)).toBe('Today')
+    expect(daysLeftLabel(-1)).toBe('1 day ago')
+    expect(daysLeftLabel(-12)).toBe('12 days ago')
+  })
+})
+
+describe('toISODate', () => {
+  it('uses the local calendar date', () => {
+    expect(toISODate(new Date(2026, 10, 5, 23, 59))).toBe('2026-11-05')
+    expect(toISODate(new Date(2026, 0, 1, 0, 0))).toBe('2026-01-01')
+  })
+})
+
+describe('formatDate', () => {
+  it('omits the year only when it matches today', () => {
+    expect(formatDate('2026-11-24', '2026-11-15')).toBe('Nov 24')
+    expect(formatDate('2027-05-15', '2026-11-15')).toBe('May 15, 2027')
+  })
+})
