@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { stepAt, T } from '../../src/page/timeline.ts'
 
 const mika = (page: Page) => page.frameLocator('iframe[title^="Mika"]')
@@ -16,6 +16,25 @@ async function open(page: Page, path = '/') {
 }
 /** Scrolls to a moment of the story, given in screens. */
 const to = (page: Page, u: number) => page.evaluate((v) => scrollTo({ top: v * innerHeight, behavior: 'instant' }), u)
+/**
+ * Presses something on a phone the way a visitor does, at its place on screen. Playwright's own click first scrolls it
+ * into view, which goes wrong inside a phone that stands in a 3D scene: it moves the page, and so the story.
+ */
+async function press(page: Page, what: Locator, how: 'mouse' | 'finger' = 'mouse') {
+  await what.evaluate((e) => {
+    const r = e.getBoundingClientRect()
+    if (!e.closest('nav') && (r.top < 70 || r.bottom > 690)) window.scrollBy({ top: r.top - 400, behavior: 'instant' })
+  })
+  let at = ''
+  await expect(async () => {
+    const before = at
+    at = JSON.stringify(await what.boundingBox())
+    expect(at, 'the place to press has come to rest').toBe(before)
+  }).toPass({ intervals: [50] })
+  const box = JSON.parse(at)
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  await (how === 'finger' ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+}
 const says = (page: Page, title: string) => expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
 const TITLES = ['Mika ticks a to-do', 'One part of the screen notices', 'The tick appears before it is saved', 'Only the change is sent', 'The database asks who this is', 'Now it is saved', 'Both phones hear that something changed', 'Theo’s phone asks for a fresh copy', 'Theo sees it']
 
@@ -61,12 +80,12 @@ test('a failed save is taken back and said out loud', async ({ page }) => {
   await to(page, T.turn + 0.4)
   await says(page, 'Now try to break it')
   await page.getByRole('switch', { name: 'Make the next save fail' }).check()
-  await mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await press(page, mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }))
   await expect(mika(page).getByText("Couldn't save that change")).toBeVisible()
   await expect(page.getByText('The save failed, so Mika’s phone took the change back.')).toBeVisible()
   await count(mika(page), 1)
   await expect(page.getByRole('switch', { name: 'Make the next save fail' })).not.toBeChecked()
-  await theo(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await press(page, theo(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }))
   await count(mika(page), 2)
 })
 
@@ -74,7 +93,7 @@ test('with no signal the change waits, then goes through', async ({ page }) => {
   await open(page)
   await to(page, T.turn + 0.4)
   await page.getByRole('switch', { name: 'Cut Mika’s signal' }).check()
-  await mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await press(page, mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }))
   await expect(mika(page).getByText('You are offline')).toBeVisible()
   await count(mika(page), 2)
   await count(theo(page), 1)
@@ -141,7 +160,7 @@ test('works on a small screen @small', async ({ page }) => {
   await count(theo(page), 2)
   await to(page, T.turn + 0.4)
   await page.getByRole('button', { name: 'Show Theo’s phone' }).tap()
-  await theo(page).getByRole('checkbox', { name: 'Mark as done: Send photos to the café' }).tap()
+  await press(page, theo(page).getByRole('checkbox', { name: 'Mark as done: Send photos to the café' }), 'finger')
   await count(mika(page), 3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(problems).toEqual([])
@@ -243,7 +262,7 @@ test('starting over drops a change that was waiting for a signal', async ({ page
   await open(page)
   await to(page, T.turn + 0.4)
   await page.getByRole('switch', { name: 'Cut Mika’s signal' }).check()
-  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  await press(page, mika(page).getByRole('checkbox', { name: GLAZE }))
   await count(mika(page), 2)
   await page.getByRole('button', { name: 'Start over' }).click()
   await expect(mika(page).getByText('You are offline')).toBeHidden()
@@ -253,7 +272,7 @@ test('starting over drops a change that was waiting for a signal', async ({ page
 test('starting over waits for a save that is on its way', async ({ page }) => {
   await open(page)
   await to(page, T.turn + 0.4)
-  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  await press(page, mika(page).getByRole('checkbox', { name: GLAZE }))
   await page.getByRole('button', { name: 'Start over' }).click()
   await stays(page, 1)
 })
@@ -264,11 +283,11 @@ test('a replay starts from the first screen, whatever the phones were left showi
   for (const round of [1, 2]) {
     await to(page, T.turn + 0.4)
     await says(page, 'Now try to break it')
-    await mika(page).getByRole('button', { name: 'Orders', exact: true }).click()
-    await mika(page).getByRole('button', { name: 'Theo', exact: true }).click()
-    await mika(page).getByRole('button', { name: 'Add task' }).first().click()
+    await press(page, mika(page).getByRole('button', { name: 'Orders', exact: true }))
+    await press(page, mika(page).getByRole('button', { name: 'Theo', exact: true }))
+    await press(page, mika(page).getByRole('button', { name: 'Add task' }).first())
     await expect(mika(page).getByRole('dialog')).toBeVisible()
-    await theo(page).getByRole('navigation', { name: 'Main' }).last().getByRole('link', { name: 'Calendar' }).click()
+    await press(page, theo(page).getByRole('navigation', { name: 'Main' }).last().getByRole('link', { name: 'Calendar' }))
     await to(page, 0)
     await expect(mika(page).getByRole('dialog')).toHaveCount(0)
     await expect(mika(page).getByRole('button', { name: 'Mika', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -293,7 +312,7 @@ test('with everything ticked off, the story puts the week back by itself', async
   await open(page)
   await to(page, T.turn + 0.4)
   const left = mika(page).locator('section[aria-label$=" list"] [role=checkbox][aria-checked=false]')
-  for (let n = await left.count(); n > 0; n--) { await left.first().click(); await expect(left).toHaveCount(n - 1) }
+  for (let n = await left.count(); n > 0; n--) { await press(page, left.first()); await expect(left).toHaveCount(n - 1) }
   await to(page, T.tap + 0.3)
   await count(mika(page), 2)
   await expect(glazed(page)).toBeAttached()
@@ -312,7 +331,7 @@ test('a message on the phone keeps clear of the tabs', async ({ page }) => {
   await open(page)
   await to(page, T.turn + 0.4)
   await page.getByRole('switch', { name: 'Make the next save fail' }).check()
-  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  await press(page, mika(page).getByRole('checkbox', { name: GLAZE }))
   const toast = mika(page).getByText("Couldn't save that change")
   await expect(toast).toBeVisible()
   const bottom = await toast.evaluate((e) => e.getBoundingClientRect().bottom)
