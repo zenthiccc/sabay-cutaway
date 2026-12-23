@@ -721,3 +721,30 @@ function OwnerSchedule({
     </section>
   )
 }
+
+export function SchedulePage() {
+  const { owner } = useView()
+  const [params] = useSearchParams()
+  const blocks = useRows<ScheduleBlock>('schedule_blocks')
+  const labels = useRows<ScheduleLabel>('schedule_labels')
+
+  if (blocks.isPending) return <Loading what="the schedule" />
+  if (blocks.isError) {
+    return <LoadError what="the schedule" onRetry={() => void blocks.refetch()} />
+  }
+
+  return (
+    <div className="space-y-8">
+      <h1 className="font-display text-2xl font-semibold tracking-tight">Schedule</h1>
+      <OwnerSchedule
+        // Keyed by person so switching view starts on their own schedule.
+        key={owner.id}
+        owner={owner}
+        blocks={blocks.data.filter((block) => block.owner_id === owner.id)}
+        labels={labels.data ? labels.data.filter((label) => label.owner_id === owner.id) : null}
+        // Home links straight to the routine with ?view=routine.
+        initialLayer={params.get('view') === 'routine' ? 'routine' : 'timetable'}
+      />
+    </div>
+  )
+}
