@@ -130,3 +130,36 @@ const FALLBACK: Record<Kind, string> = {
   server: 'A tool the server uses.',
 }
 export const plainFor = (id: string, kind: Kind) => PLAIN[id] ?? FALLBACK[kind]
+
+/** Notes beside the code. `at` must appear in the part's source. */
+export const NOTES: Record<string, { at: string; note: string }[]> = {
+  useRowMutations: [
+    { at: 'cancelQueries', note: 'Stop any read already on its way, or it could overwrite the change with older rows.' },
+    { at: 'const previous =', note: 'Keep the old rows. This is what makes taking a change back possible.' },
+    { at: 'if (context) queryClient.setQueryData', note: 'The save failed: put the old rows back, then say so.' },
+    { at: 'onSettled', note: 'Either way, finish by asking the database what is true.' },
+  ],
+  useRealtimeSync: [
+    { at: 'invalidateQueries({ queryKey: [payload.table] })', note: 'Only the table name is used. The rows are fetched the normal way, so access rules still apply.' },
+    { at: 'removeChannel', note: 'Stop listening when the screen goes away.' },
+  ],
+  fetchAll: [{ at: 'for (let from = 0', note: 'The API hands out 1,000 rows at a time, so keep asking until a page comes back short.' }],
+  TodoRow: [
+    { at: 'role="checkbox"', note: 'A drawn circle that screen readers still announce as a checkbox.' },
+    { at: 'onClick={onToggle}', note: 'The row reports the press. It does not know how saving works.' },
+  ],
+  ListCard: [{ at: 'onToggle={() =>', note: 'Here the press becomes a change: which row, and what is different.' }],
+  'sql:is_member': [
+    { at: 'security definer', note: 'Lets the check read the list of people even though callers cannot.' },
+    { at: "set search_path = ''", note: 'Closes a known hole: nobody can slip in a fake "profiles" table.' },
+    { at: 'auth.uid()', note: 'The person asking, taken from their signed session and not from the request.' },
+  ],
+  'send-notifications': [
+    { at: 'CRON_SECRET', note: 'Only the database clock knows this secret, so nobody else can set off messages.' },
+    { at: 'isSendTime(local', note: 'Each phone is judged by its own time zone.' },
+    { at: "if (outcome !== 'sent') continue", note: 'A failed message is tried again next hour, while it is still morning.' },
+  ],
+  usePresence: [{ at: 'private: true', note: 'A private channel. Otherwise anyone could see when the two people are online.' }],
+  isSendTime: [{ at: 'SEND_UNTIL_HOUR', note: 'Between 8 and 11, so one missed run does not mean a missed morning.' }],
+  buildMessage: [{ at: 'sorted.length === 1', note: 'One thing due reads as a sentence. Several become a list.' }],
+}
