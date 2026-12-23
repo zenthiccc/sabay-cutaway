@@ -97,7 +97,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .caption > *, .reading .says h2, .before > *, .after > * { --n: 0; --t: clamp(0, (var(--e) - var(--n) * .16) * 1.72, 1); opacity: calc(var(--t) * (1 - var(--x))); transform: translateY(calc((1 - var(--t)) * 38px - var(--x) * (46px - var(--n) * 9px))); }
 .caption > :nth-child(2), .before > :nth-child(2), .after > :nth-child(2) { --n: 1; } .caption > :nth-child(3) { --n: 2; } .caption > :nth-child(n+4) { --n: 2.6; }
 .caption > :is(h1, h2), .before > h2, .after > h2 { transform: translateY(calc((1 - var(--t)) * 100% - var(--x) * 40px)); clip-path: inset(-20% -8% calc((1 - var(--t)) * 120% - 20%) -8%); }
-.caption > p { margin-top: 20px; color: var(--fg-2); font-size: clamp(1rem, 1.25vw, 1.22rem); }
+.caption > p { margin-top: 20px; color: var(--pale-2); font-size: clamp(1rem, 1.25vw, 1.22rem); }
 .caption[data-name=hero] { width: min(38vw, 640px); }
 .caption .cue { color: var(--fg); font-weight: 550; display: flex; align-items: center; gap: 12px; margin-top: 34px; }
 .caption .cue i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
