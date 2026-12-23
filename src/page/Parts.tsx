@@ -91,3 +91,26 @@ function Links({ ids, title, none }: { ids: string[]; title: string; none: strin
     </div>
   )
 }
+
+function Finder() {
+  const words = useStore((s) => s.words)
+  const [text, setText] = useState('')
+  const [pick, setPick] = useState(0)
+  const q = text.trim().toLowerCase()
+  const score = (n: string) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 9)
+  const found = q ? parts.map((p) => ({ p, at: Math.min(score(p.name.toLowerCase()), score(titleOf(p.id, p.name, 'plain').toLowerCase())) })).filter((f) => f.at < 9).sort((a, b) => a.at - b.at).slice(0, 7).map((f) => f.p) : []
+  const choose = (id: string) => { openPart(id); setText('') }
+  return (
+    <div className="finder">
+      <input type="search" role="combobox" aria-expanded={found.length > 0} aria-controls="found" aria-label="Find a part by name" placeholder="Find a part by name" value={text}
+        onChange={(e) => { setText(e.target.value); setPick(0) }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setPick((n) => Math.min(found.length - 1, n + 1)) }
+          if (e.key === 'ArrowUp') { e.preventDefault(); setPick((n) => Math.max(0, n - 1)) }
+          if (e.key === 'Enter' && found[pick]) choose(found[pick].id)
+          if (e.key === 'Escape') setText('')
+        }} />
+      {q && <ul id="found" role="listbox">{found.length === 0 ? <li className="none">No part has that name.</li> : found.map((p, i) => <li key={p.id} role="option" aria-selected={i === pick}><button type="button" tabIndex={-1} onClick={() => choose(p.id)}><b>{titleOf(p.id, p.name, words)}</b><span>{KIND[p.kind][words]}</span></button></li>)}</ul>}
+    </div>
+  )
+}
