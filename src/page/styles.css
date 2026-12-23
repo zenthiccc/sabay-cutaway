@@ -2,7 +2,7 @@
 :root {
   --deep: #000; --plate: #1d1d1f; --edge: #424245; --pale: #f5f5f7; --pale-2: #86868b;
   --paper: #f5f5f7; --card: #fff; --ink: #1d1d1f; --ink-2: #6e6e73; --rule: #d2d2d7;
-  --light: #ffb84d; --light-ink: #7a4a00;
+  --light: #ffb84d;
   --side: max(24px, 6.5vw);
   /* What a phone's toolbar covers. One screen of scrolling is 100svh and stages are 100lvh, because neither changes when it hides. */
   --under: calc(100lvh - 100svh);
