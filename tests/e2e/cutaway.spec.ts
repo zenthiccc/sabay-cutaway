@@ -127,3 +127,10 @@ test('the morning message arrives at eight, from live data', async ({ page }) =>
   await expect(page.locator('.lock')).toHaveAttribute('data-sent')
   await expect(page.locator('.push')).toContainText('4 things today')
 })
+
+test('less motion still tells the whole story', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  for (const k of [0, 4, 8]) { await to(page, stepAt(k) + 0.3); await says(page, TITLES[k]) }
+  await count(theo(page), 2)
+})
