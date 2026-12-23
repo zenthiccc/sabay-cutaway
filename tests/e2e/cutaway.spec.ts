@@ -48,3 +48,10 @@ test('pressing the to-do never moves the page', async ({ page }) => {
   await count(mika(page), 2)
   expect(await page.evaluate(() => scrollY)).toBe(y)
 })
+
+test('jumping past the story presses nothing', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => document.getElementById('parts')!.scrollIntoView({ behavior: 'instant' }))
+  await expect(page.getByRole('heading', { name: 'Every part is open' })).toBeInViewport()
+  await count(mika(page), 1)
+})
