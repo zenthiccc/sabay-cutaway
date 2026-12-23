@@ -1,4 +1,4 @@
-/* Outside the app it is light. Inside it is dark, and the tick is the only warm light in there. */
+/* The story is told on black, where the tick is the only warm light. The reference part after it is on white, and slides over with a straight edge. */
 :root {
   --deep: #000; --plate: #1d1d1f; --edge: #424245; --pale: #f5f5f7; --pale-2: #86868b;
   --paper: #f5f5f7; --card: #fff; --ink: #1d1d1f; --ink-2: #6e6e73; --rule: #d2d2d7;
