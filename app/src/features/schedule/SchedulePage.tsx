@@ -110,3 +110,43 @@ function DayTabs({
     </div>
   )
 }
+
+/**
+ * The outline of a block that is not saved yet: the one being dragged out, or
+ * the one in the overlay's form. A thin one drops to a hairline border and one
+ * tight line, so its times stay readable at a quarter of an hour.
+ */
+function Outline({
+  start,
+  end,
+  first,
+  dashed,
+  follows,
+  children,
+}: {
+  start: number
+  end: number
+  /** The minute at the top of the grid. */
+  first: number
+  dashed?: boolean
+  /** Set while it follows the pointer, so it must not ease into place. */
+  follows?: boolean
+  children: (thin: boolean) => ReactNode
+}) {
+  const height = (end - start) * PX_PER_MINUTE - 2
+  const thin = height < ONE_LINE_PX
+  return (
+    <div
+      style={{
+        top: (start - first) * PX_PER_MINUTE + 1,
+        height,
+        ...(follows ? { transition: 'none' } : {}),
+      }}
+      className={`pointer-events-none absolute inset-x-0.5 flex flex-col overflow-hidden border-accent bg-accent/15 px-1.5 text-[11px] font-semibold whitespace-nowrap text-accent-ink ${
+        dashed ? 'border-dashed' : ''
+      } ${thin ? 'justify-center rounded-sm border leading-none' : 'rounded-md border-2 py-0.5 leading-tight'}`}
+    >
+      <span className="truncate">{children(thin)}</span>
+    </div>
+  )
+}
