@@ -99,3 +99,23 @@ export async function tickAgain() {
     await new Promise((r) => setTimeout(r, 100))
   }
 }
+
+/** Called with the step the page is scrolled to: -1 before the tap, 9 once past the end. */
+export function reach(step: number) {
+  wanted = step
+  if (state === 'resetting') return
+  if (step < 0) { if (state !== 'ready' || used()) void startOver(); return }
+  if (state === 'over') return
+  if (state === 'ready') {
+    // Someone who jumps straight past the story has not pressed anything.
+    if (step >= STEPS.length) return
+    // The phones may have been used after such a jump. This comes back here once they are as they were.
+    if (used()) { void startOver(); return }
+    if (!begin()) return
+  }
+  STEPS.slice(0, step).forEach((s) => release(s.key))
+  if (step >= STEPS.length && useTrip.getState().tapped) finish()
+}
+// The page can be scrolled before the phones have started, or before the press has landed.
+useStore.subscribe(() => { if (state === 'ready' && wanted >= 0) reach(wanted) })
+useTrip.subscribe((now, before) => { if (now.tapped && !before.tapped && state === 'running') reach(wanted) })
