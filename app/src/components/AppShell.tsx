@@ -42,3 +42,34 @@ function Brand() {
     </Link>
   )
 }
+
+function ViewSwitcher() {
+  const { me, partner } = useMembers()
+  const { view, setView } = useView()
+  if (!partner) return null
+
+  const options: { value: View; label: string }[] = [
+    { value: 'me', label: me.display_name },
+    { value: 'partner', label: partner.display_name },
+  ]
+
+  return (
+    <div role="group" aria-label="Whose items to show" className="flex rounded-lg bg-slate-100 p-1">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={view === option.value}
+          onClick={() => setView(option.value)}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${focusRing} ${
+            view === option.value
+              ? 'bg-white text-accent-ink shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
