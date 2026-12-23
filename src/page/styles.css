@@ -181,7 +181,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .map { position: absolute; inset: 0 0 auto; height: 100svh; opacity: clamp(0, var(--map) * 3, 1); visibility: hidden; }
 .stage[data-act=system] .map { visibility: visible; }
 .map svg { position: absolute; inset: 0; }
-.map path { fill: none; stroke: #8697a4; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: clamp(0, 1 - (var(--map) * 1.9 - var(--i) * .09), 1); opacity: calc(1 - var(--gone)); }
+.map path { fill: none; stroke: #6e6e73; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: clamp(0, 1 - (var(--map) * 1.9 - var(--i) * .09), 1); opacity: calc(1 - var(--gone)); }
 .node { position: absolute; width: 178px; margin: -35px 0 0 -89px; min-height: 70px; padding: 12px 15px; text-align: left; border-radius: 9px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 12px 24px -16px rgb(20 33 43 / .5); opacity: 0; transition: box-shadow .25s; }
 .node[data-on] { box-shadow: 0 0 0 2px #e79a1e, 0 0 34px 4px rgb(255 184 77 / .5); }
 .node:hover { box-shadow: 0 0 0 1.5px var(--ink); }
