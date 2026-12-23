@@ -46,3 +46,14 @@ export const STEPS: Step[] = [
     title: { plain: 'Theo sees it', technical: 'Client B re-renders' },
     text: { plain: 'The same to-do, done, on another phone, and his count has gone up by one. Nobody pressed refresh. When you are not holding it back, all of this takes a fraction of a second.', technical: 'New rows arrive and React updates what differs. Unheld, the round trip is a few milliseconds of database time plus the network.' } },
 ]
+
+export const KIND: Record<Kind, Said> = {
+  component: { plain: 'Building block', technical: 'React component' },
+  hook: { plain: 'Shared behaviour', technical: 'React hook' },
+  helper: { plain: 'Small tool', technical: 'Pure function' },
+  client: { plain: 'Connection', technical: 'API client' },
+  table: { plain: 'Table in the database', technical: 'Postgres table' },
+  rule: { plain: 'Rule in the database', technical: 'SQL function or job' },
+  endpoint: { plain: 'Task on the server', technical: 'Serverless function' },
+  server: { plain: 'Tool on the server', technical: 'Server module' },
+}
