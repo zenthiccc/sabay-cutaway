@@ -24,3 +24,10 @@ export function useBoxes(person: Person, on: boolean): Box[] {
   }, [phone, on])
   return boxes
 }
+
+const none = () => () => {}
+export function useLog() {
+  const server = useStore((s) => s.server)
+  return useSyncExternalStore(server ? (run) => server.subscribeLog(run) : none, () => server?.log ?? EMPTY)
+}
+const EMPTY: never[] = []
