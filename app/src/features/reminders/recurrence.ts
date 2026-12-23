@@ -114,3 +114,36 @@ export function byDue(today: string): (a: Reminder, b: Reminder) => number {
     return dateA.localeCompare(dateB) || a.title.localeCompare(b.title)
   }
 }
+
+export const REPEAT_OPTIONS: { value: Repeat; label: string; short: string }[] = [
+  { value: 'once', label: 'Does not repeat', short: 'Once' },
+  { value: 'weekly', label: 'Every week', short: 'Weekly' },
+  { value: 'monthly', label: 'Every month', short: 'Monthly' },
+  { value: 'yearly', label: 'Every year', short: 'Yearly' },
+]
+
+export const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
+  { value: 'PHP', label: '₱ PHP' },
+  { value: 'USD', label: '$ USD' },
+]
+
+/** "₱355", "$20", "₱99.50". */
+export function formatAmount(amount: number, currency: Currency): string {
+  return new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
+/** When a waiting reminder falls due, in words. */
+export function dueText(due: string, today: string): string {
+  const days = daysUntil(due, today)
+  const date = formatDate(due, today)
+  if (days < 0) return `Due ${date}`
+  if (days === 0) return 'Due today'
+  if (days === 1) return 'Tomorrow'
+  return days <= 30 ? `${date}, in ${days} days` : date
+}
