@@ -76,3 +76,15 @@ export function inspect(known: ReadonlySet<string>): Box[] {
   visit(rootFiber(), 0, -1)
   return boxes
 }
+
+/** The components around an element, innermost first. */
+export function chainOf(element: Element | null, known: ReadonlySet<string>): string[] {
+  if (!element) return []
+  const key = Object.keys(element).find((k) => k.startsWith('__reactFiber$'))
+  const names: string[] = []
+  for (let f = key ? (element as unknown as Record<string, Fiber>)[key] : null; f; f = f.return) {
+    const name = nameOf(f)
+    if (name && known.has(name) && names.at(-1) !== name) names.push(name)
+  }
+  return names
+}
