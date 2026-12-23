@@ -17,4 +17,12 @@ describe('the in-browser database', () => {
     expect((mika.data![0] as { links: unknown }).links).toEqual([])
     expect((mika.data![0] as { due_date: string }).due_date).toBe(todayISO())
   })
+  it('shows a stranger nothing and refuses their writes', async () => {
+    expect(await server.isMember('mika')).toBe(true)
+    expect(await server.isMember('stranger')).toBe(false)
+    const read = await server.request({ as: 'stranger', method: 'GET', table: 'todos' })
+    expect(read.data).toEqual([])
+    const write = await server.request({ as: 'stranger', method: 'POST', table: 'countdowns', body: { title: 'x', target_date: '2030-01-01' } })
+    expect(write.error?.message).toMatch(/row-level security/)
+  })
 })
