@@ -101,3 +101,19 @@ export function useRowMutations<T extends { id: string }>(table: Table) {
 
   return { insert, update, remove }
 }
+
+/** Refreshes a table on this device whenever anyone changes it. */
+export function useRealtimeSync() {
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const channel = supabase
+      .channel('db-changes')
+      .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
+        void queryClient.invalidateQueries({ queryKey: [payload.table] })
+      })
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [queryClient])
+}
