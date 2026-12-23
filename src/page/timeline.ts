@@ -108,3 +108,72 @@ export function onFace(i: number, at: { x: number; y: number }, w: number, h: nu
   const f = faceOf(i, w, h), size = sizeOf(i, w)
   return { x: f.x + (at.x - size.w / 2) * f.s, y: f.y + (at.y - size.h / 2) * f.s }
 }
+
+export function poseOf(i: number, sc: Scene, w: number, h: number, front: 'mika' | 'theo' = 'mika'): Pose {
+  const small = isSmall(w)
+  const face = faceOf(i, w, h)
+  const { x: cx, y: cy } = face
+
+  // Falling through the layers: what is next waits below, what is done sweeps past overhead.
+  // A phone leaves by moving out of view, because fading would flatten its body.
+  const d = i - sc.c, phone = i === 0 || i === LAST
+  const lyingS = (tall(i) ? 0.58 : 0.6) * (small ? 0.62 : Math.min(1, h / 900))
+  const away: Pose = d >= 0
+    ? { x: cx, y: cy + h * (0.34 + 0.13 * d + (small && phone ? 0.22 * clamp(d - 1) : 0)), z: -80 - 40 * d, ...LYING, s: lyingS, o: phone ? 1 : 1 - clamp((d - 2.2) / 1) }
+    : { x: cx, y: cy - h * (0.4 - (phone ? 0.75 : 0.34) * d), z: 260, rx: 76, ry: 0, rz: -14, s: face.s * 0.92, o: phone ? 1 : 1 - clamp((-d - 0.72) / 0.26) }
+  const near = clamp(1 - Math.abs(d))
+  let pose = blend(away, face, ease(near, 0, 1), d >= 0 ? ease(near, 0, 0.78) : ease(near, 0.3, 1))
+
+  if (sc.stack > 0 || (sc.split > 0 && sc.split < 1)) {
+    const s = (small ? 0.29 : 0.39 * Math.min(1, h / 900)) * (tall(i) ? 1 : small ? 1.15 : 0.92)
+    const top = small ? 0.19 : 0.18, bottom = small ? 0.6 : 0.83
+    const layer: Pose = { x: small ? w * 0.28 : w * 0.64, y: h * mix(top, bottom, i / LAST), z: 0, ...LYING, s, o: 1 }
+    if (sc.join === 0) {
+      // They start inside the phone, and peel out of it from the top down.
+      const shell = faceOf(0, w, h)
+      const inside: Pose = { ...shell, z: -6 * i, s: tall(i) ? shell.s * (i ? 0.9 : 1) : (shell.s * PHONE.w * 0.8) / plateSize(w).w }
+      const t = sc.split * 1.32 - i * 0.04
+      pose = blend(inside, layer, glide(t, 0, 1), ease(t, 0, 0.8))
+    } else {
+      const t = sc.join * 1.24 - i * 0.03
+      pose = blend(layer, pose, glide(t, 0, 1), ease(t, 0, 0.9))
+    }
+  }
+  if (i !== 0 && i !== LAST) return { ...pose, o: pose.o * sc.open * (1 - ease(sc.turn, 0, 0.3)) * (1 - sc.system) }
+
+  const mika = i === 0
+  const swing = (t: number, by: number) => Math.sin(clamp(t) * Math.PI) * by
+  if (sc.hero > 0) {
+    const s = small ? Math.min(0.55, (h * 0.5) / PHONE.h) : Math.min(0.95, (h * 0.86) / PHONE.h, (w * 0.285) / PHONE.w)
+    const hero: Pose = small
+      ? { x: w * (mika ? 0.33 : 0.79), y: Math.max(h * 0.73, 385 + PHONE.h * s * 0.5) + (mika ? 0 : h * 0.04), z: mika ? 0 : -60, rx: 4, ry: mika ? 14 : -14, rz: 0, s, o: 1 }
+      : { x: w * (mika ? 0.6 : 0.835), y: h * (mika ? 0.55 : 0.6), z: mika ? 0 : -140, rx: 5, ry: -20, rz: 2, s, o: 1 }
+    if (mika) return blend(pose, hero, sc.hero)
+    // Theo's phone drops out of sight, to wait at the bottom of the stack.
+    return blend({ x: cx + w * 0.06, y: h * 1.5, z: -200, ...LYING, s: s * 0.8, o: 1 }, hero, sc.hero, ease(sc.hero, 0.25, 1))
+  }
+  if (!mika && sc.open === 0) return { ...pose, o: 0 }
+  if (sc.join === 1 && sc.turn === 0 && Math.abs(d) > (mika ? 0.99 : 4)) return { ...pose, o: 0 }
+
+  if (sc.turn > 0) {
+    const s = small ? Math.min(0.78, (w * 0.86) / PHONE.w) : Math.min(0.92, (h * 0.84) / PHONE.h, (w * 0.262) / PHONE.w)
+    const first = mika === (front === 'mika')
+    const place: Pose = small
+      ? { x: first ? w * 0.47 : w * 1.3, y: 64 + PHONE.h * s * 0.5, z: 0, ...FLAT, s, o: 1 }
+      : { x: w * (mika ? 0.565 : 0.84), y: h * 0.53, z: 0, ...FLAT, s, o: 1 }
+    // Mika's phone slides out from behind Theo's.
+    pose = blend(mika ? { ...faceOf(0, w, h), z: -70, o: 1 } : pose, place, sc.turn)
+    pose.ry += swing(sc.turn, mika ? 26 : -26)
+    pose.o = mika ? ease(sc.turn, 0, 0.06) : 1
+  }
+  if (sc.system > 0) {
+    const sys: Pose = small
+      ? { x: w * (mika ? 0.2 : 0.8), y: Math.max(h * 0.41, 290), z: 0, ...FLAT, s: Math.min(0.24, (h * 0.215) / PHONE.h), o: 1 }
+      : { x: w * (mika ? 0.115 : 0.885), y: h * 0.62, z: 0, ...FLAT, s: Math.min(0.44, (h * 0.44) / PHONE.h), o: 1 }
+    pose = blend(pose, sys, glide(sc.system, 0, 1))
+    pose.ry += swing(sc.system, mika ? 30 : -30)
+    pose.z -= swing(sc.system, 160)
+  }
+  if (sc.out > 0) pose = { ...pose, y: pose.y + h * 0.1 * sc.out, z: -260 * sc.out, rx: 24 * sc.out, o: 1 - ease(sc.out, 0.25, 0.9) }
+  return pose
+}
