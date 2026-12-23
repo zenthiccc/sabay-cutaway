@@ -60,3 +60,16 @@ export function formatTimeRange(start: string, end: string | null): string {
     ? `${from.text}–${to.text} ${to.meridiem}`
     : `${from.text} ${from.meridiem}–${to.text} ${to.meridiem}`
 }
+
+/** Length in minutes. An end earlier than the start means it runs past midnight. */
+export function durationMinutes(start: string, end: string): number {
+  const length = minutesOf(end) - minutesOf(start)
+  return length >= 0 ? length : length + DAY_MINUTES
+}
+
+/** "30 min", "1 hr", "5.5 hrs". */
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.round((minutes / 60) * 100) / 100
+  return `${hours} ${hours === 1 ? 'hr' : 'hrs'}`
+}
