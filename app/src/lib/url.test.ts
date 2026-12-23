@@ -25,3 +25,18 @@ describe('splitLinks', () => {
     expect(splitLinks('')).toEqual([])
   })
 })
+
+describe('shortUrl', () => {
+  it('drops the scheme and cuts long addresses', () => {
+    expect(shortUrl('https://www.example.com/page')).toBe('example.com/page')
+    expect(shortUrl('https://docs.example.com/' + 'a'.repeat(80), 20)).toBe('docs.example.com/aa…')
+  })
+})
+
+describe('toHttpUrl', () => {
+  it('accepts a bare domain and rejects other text', () => {
+    expect(toHttpUrl('example.com/pay')).toBe('https://example.com/pay')
+    expect(toHttpUrl('javascript:alert(1)')).toBeNull()
+    expect(toHttpUrl('two words')).toBeNull()
+  })
+})
