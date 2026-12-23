@@ -67,3 +67,23 @@ function finish() {
   if (server) server.beforeRead = null
   state = 'over'
 }
+
+/** Puts the week and both phones back, so the tick can be followed again. */
+export async function startOver() {
+  if (state === 'running') finish()
+  const { server, phones } = useStore.getState()
+  if (!server || state === 'resetting') return
+  state = 'resetting'
+  const both = [phones.mika, phones.theo].filter((p) => p !== undefined)
+  // What never left a phone is forgotten before the signal returns, or it would be saved after the reset.
+  for (const p of both) p.dropWaiting()
+  if (server.isOffline('mika')) { server.setOffline('mika', false); phones.mika?.setOnline(true) }
+  // What is on its way has to land before the rows are replaced.
+  await Promise.all(both.map((p) => p.settled()))
+  await server.reset()
+  await Promise.all(both.map((p) => p.restart()))
+  extra = false
+  state = 'ready'
+  useTrip.setState({ tapped: null, facts: {} })
+  if (wanted >= 0 && wanted < STEPS.length) reach(wanted)
+}
