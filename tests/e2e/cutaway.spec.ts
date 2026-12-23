@@ -202,3 +202,23 @@ test('starting over waits for a save that is on its way', async ({ page }) => {
   await page.getByRole('button', { name: 'Start over' }).click()
   await stays(page, 1)
 })
+
+test('a replay starts from the first screen, whatever the phones were left showing', async ({ page }) => {
+  await open(page)
+  // The first time round the chapter is jumped to, the second time the story has been played.
+  for (const round of [1, 2]) {
+    await to(page, T.turn + 0.4)
+    await says(page, 'Now try to break it')
+    await mika(page).getByRole('button', { name: 'Orders', exact: true }).click()
+    await mika(page).getByRole('button', { name: 'Theo', exact: true }).click()
+    await mika(page).getByRole('button', { name: 'Add task' }).first().click()
+    await expect(mika(page).getByRole('dialog')).toBeVisible()
+    await theo(page).getByRole('navigation', { name: 'Main' }).last().getByRole('link', { name: 'Calendar' }).click()
+    await to(page, 0)
+    await expect(mika(page).getByRole('dialog')).toHaveCount(0)
+    await expect(mika(page).getByRole('button', { name: 'Mika', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    for (let k = 0; k <= 8; k++) { await to(page, stepAt(k) + 0.3); await says(page, TITLES[k]) }
+    await expect(glazed(page), `round ${round}`).toBeAttached()
+    await count(theo(page), 2)
+  }
+})
