@@ -45,9 +45,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .inside { position: relative; z-index: 1; margin-top: -100lvh; background: linear-gradient(transparent 100lvh, var(--deep) 100lvh); pointer-events: none; }
 .fade { opacity: var(--seen, 1); }
 .lights { opacity: var(--e, 1); }
-.stage { --fg: color-mix(in oklab, var(--pale) calc(var(--dark) * 100%), var(--ink)); --fg-2: color-mix(in oklab, var(--pale-2) calc(var(--dark) * 100%), var(--ink-2));
-  position: sticky; top: 0; height: 100lvh; overflow: clip; color: var(--fg);
-  background: color-mix(in oklab, var(--deep) calc(var(--dark) * 100%), var(--paper)); }
+.stage { position: sticky; top: 0; height: 100lvh; overflow: clip; background: var(--deep); }
 .world { position: absolute; inset: 0 0 auto; height: 100svh; perspective: 1900px; perspective-origin: 62% 46%; pointer-events: none; }
 .stage[data-act=turn] .phone { pointer-events: auto; }
 .slab { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
