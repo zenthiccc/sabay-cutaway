@@ -159,3 +159,15 @@ test('each chapter is readable once it has arrived', async ({ page }) => {
     await expect.poll(() => opacity(text), { message: text }).toBeGreaterThan(0.95)
   }
 })
+
+test('the phone has the proportions of the real one, and the app sits inside its safe areas', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.2)
+  const size = (q: string) => page.locator(q).last().evaluate((e) => [(e as HTMLElement).offsetWidth, (e as HTMLElement).offsetHeight])
+  expect(await size('.phone .screen')).toEqual([393, 852])
+  expect(await size('.phone .island')).toEqual([126, 37])
+  // The status bar is 59 points tall, and the tabs keep clear of the home indicator.
+  expect(await size('.phone .app')).toEqual([393, 793])
+  const tabs = mika(page).getByRole('navigation', { name: 'Main' }).last()
+  expect(await tabs.evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBe(34)
+})
