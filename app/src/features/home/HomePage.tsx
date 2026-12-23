@@ -348,3 +348,89 @@ function OwnerDay({
     </section>
   )
 }
+
+export function HomePage() {
+  const { me, partner } = useMembers()
+  const { owner, view } = useView()
+  const now = useNow()
+
+  const countdowns = useRows<Countdown>('countdowns')
+  const events = useRows<CalendarEvent>('events')
+  const blocks = useRows<ScheduleBlock>('schedule_blocks')
+  const todos = useRows<Todo>('todos')
+  const lists = useRows<TodoList>('lists')
+  const reminders = useRows<Reminder>('reminders')
+  // Labels only add a line to two cards, so Home does not wait on them.
+  const labels = useRows<ScheduleLabel>('schedule_labels')
+  const queries = [countdowns, events, blocks, todos, lists, reminders]
+
+  const upcoming = (countdowns.data ?? [])
+    .filter((countdown) => countdown.target_date >= now.today)
+    .sort((a, b) => a.target_date.localeCompare(b.target_date))
+    .slice(0, BANNER_COUNTDOWNS)
+
+  const themeOf = (ownerId: string | null): Theme | undefined =>
+    ownerId === me.id ? me.theme : ownerId === partner?.id ? partner.theme : undefined
+
+  return (
+    <div className="space-y-8">
+      <section className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 rounded-2xl bg-accent-strong p-6 text-white md:p-8">
+        <div>
+          <p className="text-sm text-white/70">{formatLongDate(now.today)}</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+            Hi, {me.display_name}
+          </h1>
+          {view !== 'me' && partner && (
+            <p className="mt-2 text-sm text-white/80">
+              Showing {partner.display_name}'s day
+            </p>
+          )}
+        </div>
+
+        {upcoming.length > 0 && (
+          <ul aria-label="Countdowns" className="flex flex-wrap gap-x-8 gap-y-4">
+            {upcoming.map((countdown) => {
+              const days = daysUntil(countdown.target_date, now.today)
+              return (
+                <li key={countdown.id}>
+                  <Link to="/countdowns" className={`block rounded-lg hover:opacity-80 ${focusRing}`}>
+                    <p className="font-display text-4xl leading-none font-semibold tabular-nums">
+                      {days === 0 ? 'Today' : days}
+                    </p>
+                    <p className="mt-1 text-sm text-white/70">
+                      {days === 0
+                        ? countdown.title
+                        : `${days === 1 ? 'day' : 'days'} to ${countdown.title}`}
+                    </p>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      {queries.some((query) => query.isPending) ? (
+        <Loading what="your day" />
+      ) : queries.some((query) => query.isError) ? (
+        <LoadError what="your day" onRetry={() => queries.forEach((query) => void query.refetch())} />
+      ) : (
+        <OwnerDay
+          key={owner.id}
+          owner={owner}
+          now={now}
+          themeOf={themeOf}
+          data={{
+            events: events.data!,
+            blocks: blocks.data!,
+            todos: todos.data!,
+            lists: lists.data!,
+            reminders: reminders.data!,
+            countdowns: countdowns.data!,
+            labels: labels.data ?? [],
+          }}
+        />
+      )}
+    </div>
+  )
+}
