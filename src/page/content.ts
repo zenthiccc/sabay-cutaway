@@ -189,3 +189,21 @@ export function titleOf(id: string, name: string, words: Words): string {
   const spaced = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
+
+export interface SystemNode { key: string; name: Said; text: Said; x: number; y: number; part: string }
+/** Positions are percentages of the map. */
+export const NODES: SystemNode[] = [
+  { key: 'host', x: 22, y: 13, part: 'App', name: { plain: 'Website', technical: 'Vercel' }, text: { plain: 'Delivers the app', technical: 'Static build, functions' } },
+  { key: 'signin', x: 50, y: 13, part: 'AuthProvider', name: { plain: 'Sign-in', technical: 'Supabase Auth' }, text: { plain: 'Knows who you are', technical: 'Google sign-in, PKCE' } },
+  { key: 'door', x: 22, y: 45, part: 'supabase', name: { plain: 'Data service', technical: 'Data API' }, text: { plain: 'Takes every request', technical: 'REST over Postgres' } },
+  { key: 'database', x: 50, y: 45, part: 'table:todos', name: { plain: 'Database', technical: 'Postgres' }, text: { plain: 'Keeps the true copy', technical: '9 tables, RLS' } },
+  { key: 'live', x: 78, y: 45, part: 'useRealtimeSync', name: { plain: 'Live updates', technical: 'Realtime' }, text: { plain: 'Says what changed', technical: 'Changes, presence' } },
+  { key: 'clock', x: 50, y: 78, part: 'sql:hourly_call', name: { plain: 'Hourly timer', technical: 'pg_cron' }, text: { plain: 'Wakes the sender', technical: 'Hourly HTTP call' } },
+  { key: 'messenger', x: 78, y: 78, part: 'send-notifications', name: { plain: 'Morning message', technical: 'Push function' }, text: { plain: 'Says what is due', technical: 'Web Push, 8 AM local' } },
+]
+export const CABLES: { from: string; to: string; when?: StepKey[] }[] = [
+  { from: 'mika', to: 'door', when: ['request'] }, { from: 'door', to: 'database', when: ['access', 'write'] },
+  { from: 'database', to: 'live', when: ['announce'] }, { from: 'live', to: 'theo', when: ['announce'] },
+  { from: 'host', to: 'mika' }, { from: 'host', to: 'signin' }, { from: 'signin', to: 'database' },
+  { from: 'database', to: 'clock' }, { from: 'clock', to: 'messenger' }, { from: 'messenger', to: 'theo' },
+]
