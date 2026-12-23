@@ -32,3 +32,45 @@ const { bars, groups, arcs } = (() => {
   }))
   return { bars, groups, arcs }
 })()
+
+function Field() {
+  const ref = useRef<HTMLDivElement>(null)
+  const words = useStore((s) => s.words)
+  const open = useStore((s) => s.part)
+  const [over, setOver] = useState<string | null>(null)
+  const chosen = bars.get(open)!
+  useScrub(ref, ({ p, w, h, still }) => {
+    const el = ref.current!
+    el.style.setProperty('--grow', still ? '1' : ease(p, 0.2, 0.86).toFixed(3))
+    if (still) return
+    // The light lands on the open part, and the rest of the app grows out from there.
+    const r = el.querySelector('svg')!.getBoundingClientRect()
+    if (p > 0.04 && r.bottom > 60) {
+      const icon = document.querySelector('.push img')?.getBoundingClientRect(), from = { x: icon ? icon.left + icon.width / 2 : w * 0.62, y: Math.max(70, icon?.top ?? h * 0.2) }
+      const spot = { x: r.left + (chosen.x / W) * r.width, y: r.top + (BASE / H) * r.height }
+      shine({ ...arc(from, spot, 50, ease(p, 0.04, 0.34)), r: w < 860 ? 4 : 6, a: ease(p, 0.04, 0.14), ring: Math.min(1, Math.max(0, (p - 0.32) / 0.22)) })
+    }
+  }, 'enter')
+  useEffect(() => { redraw() }, [open])
+  const shown = over ?? open
+  const near = useMemo(() => { const p = partOf(shown)!; return new Set([...p.uses, ...p.usedBy]) }, [shown])
+  const nearest = (e: React.PointerEvent | React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - r.left) / r.width) * W
+    let best: string | null = null, gap = 14
+    for (const [id, b] of bars) if (Math.abs(b.x - x) < gap) { gap = Math.abs(b.x - x); best = id }
+    return best
+  }
+  const label = bars.get(shown)!
+  return (
+    <div ref={ref} className="field">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${parts.length} parts and ${stats.links} connections. Use the search box to open one by name.`}
+        onPointerMove={(e) => e.pointerType === 'mouse' && setOver(nearest(e))} onPointerLeave={() => setOver(null)} onClick={(e) => { const id = nearest(e); if (id) openPart(id) }}>
+        <g className="arcs">{arcs.map((a) => <path key={`${a.from}>${a.to}`} d={a.d} pathLength={1} style={{ '--d': (Math.min(Math.abs(bars.get(a.from)!.x - chosen.x), Math.abs(bars.get(a.to)!.x - chosen.x)) / W).toFixed(2) } as CSSProperties} data-on={a.from === shown ? 'out' : a.to === shown ? 'in' : undefined} />)}</g>
+        <g className="bars">{[...bars.values()].map((b) => <rect key={b.part.id} x={b.x - b.w / 2} y={BASE + 4} width={b.w} height={b.h} rx={1} style={{ '--d': (Math.abs(b.x - chosen.x) / W).toFixed(2) } as CSSProperties} data-on={b.part.id === shown ? 'here' : near.has(b.part.id) ? 'near' : undefined} />)}</g>
+        <g className="groups">{groups.filter((g) => MANY[g.kind][0]).map((g) => <text key={g.kind} x={g.x} y={H - 6}>{MANY[g.kind][words === 'plain' ? 0 : 1]}</text>)}</g>
+      </svg>
+      <p className="over" style={{ left: `${Math.min(86, Math.max(8, (label.x / W) * 100))}%` }}>{titleOf(shown, label.part.name, words)}</p>
+    </div>
+  )
+}
