@@ -139,3 +139,45 @@ export function Request() {
     </div>
   )
 }
+
+interface Verdict { member: boolean; rows: number; refused: string | null }
+/** Asks the database itself, once as Mika and once as someone it has never heard of. */
+export function Access() {
+  const words = useWords()
+  const server = useStore((s) => s.server)
+  const due = useStep() >= 3
+  const [says, setSays] = useState<Partial<Record<'mika' | 'stranger', Verdict>>>({})
+  useEffect(() => {
+    if (!server || !due) return
+    let live = true
+    void (async () => {
+      for (const who of ['mika', 'stranger'] as const) {
+        const member = await server.isMember(who)
+        const read = await server.request({ as: who, method: 'GET', table: 'todos' })
+        // Only the stranger tries to write, and is refused, so nothing is changed.
+        const write = who === 'stranger' ? await server.request({ as: who, method: 'POST', table: 'countdowns', body: { title: 'Let me in', target_date: '2030-01-01' } }) : null
+        if (live) setSays((s) => ({ ...s, [who]: { member, rows: read.data?.length ?? 0, refused: write?.error?.message ?? null } }))
+      }
+    })()
+    return () => { live = false }
+  }, [server, due])
+  return (
+    <div className="plate-in">
+      <div className="split even">
+        {(['mika', 'stranger'] as const).map((who) => {
+          const v = says[who]
+          return (
+            <div key={who} className="verdict" data-who={who} data-lit={(who === 'mika' && v) || undefined}>
+              <h3>{WHO[who]}</h3>
+              <strong data-mark={who === 'mika' ? 'before' : undefined}>{!v ? 'Asking' : words === 'plain' ? (v.member ? 'Allowed' : 'Refused') : `is_member() = ${v.member}`}</strong>
+              {v && <p>{words === 'plain' ? (v.member ? `Can see ${v.rows} to-dos and change them.` : `Sees ${v.rows} to-dos. Tried to add something and was turned away.`) : `select: ${v.rows} rows`}</p>}
+              {v?.refused && words === 'technical' && <p>insert: {v.refused}</p>}
+            </div>
+          )
+        })}
+      </div>
+      <h3>{words === 'plain' ? 'The whole rule, as written in the database' : 'The policy on todos'}</h3>
+      <pre className="wire">{tables.todos.policies[0].sql}</pre>
+    </div>
+  )
+}
