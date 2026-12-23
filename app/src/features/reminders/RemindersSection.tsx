@@ -117,3 +117,24 @@ function RemindersPanel({
     </section>
   )
 }
+
+/** The reminders of the person in view, shown at the top of the To-dos screen. */
+export function RemindersSection() {
+  const { owner } = useView()
+  const reminders = useRows<Reminder>('reminders')
+  const today = todayISO()
+
+  if (reminders.isPending) return <Loading what="reminders" />
+  if (reminders.isError) {
+    return <LoadError what="your reminders" onRetry={() => void reminders.refetch()} />
+  }
+
+  return (
+    <RemindersPanel
+      key={owner.id}
+      owner={owner}
+      reminders={reminders.data.filter((reminder) => reminder.owner_id === owner.id)}
+      today={today}
+    />
+  )
+}
