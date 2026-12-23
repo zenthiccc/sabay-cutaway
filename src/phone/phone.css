@@ -1,0 +1,14 @@
+/* A phone hides its scrollbar and leaves room for the status bar. */
+html { scrollbar-width: none; scrollbar-gutter: auto; }
+::-webkit-scrollbar { display: none; }
+
+/* The demo's own look for the app: ink and paper, with colour only where it says whose something is. */
+:root {
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius-2xl: 12px; --radius-xl: 10px; --radius-lg: 7px; --radius-md: 5px;
+}
+[data-theme='mango'] { --accent: #a86400; --accent-strong: #14212b; --accent-soft: #f6eedf; --accent-ink: #7a4a00; }
+:root, [data-theme='sea'] { --accent: #2b6a8a; --accent-strong: #14212b; --accent-soft: #e6eef3; --accent-ink: #1f526c; }
+body { background: #f5f7f8; }
+.font-display { font-stretch: 108%; }
