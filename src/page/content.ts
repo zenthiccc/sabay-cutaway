@@ -207,3 +207,15 @@ export const CABLES: { from: string; to: string; when?: StepKey[] }[] = [
   { from: 'host', to: 'mika' }, { from: 'host', to: 'signin' }, { from: 'signin', to: 'database' },
   { from: 'database', to: 'clock' }, { from: 'clock', to: 'messenger' }, { from: 'messenger', to: 'theo' },
 ]
+
+export const TABLE_WORDS: Record<string, string> = {
+  profiles: 'People', lists: 'Lists', todos: 'To-dos', reminders: 'Reminders', events: 'Events', countdowns: 'Countdowns',
+  schedule_blocks: 'Weekly blocks', schedule_labels: 'Labels', push_subscriptions: 'Phones to notify',
+}
+
+/** What runs for real here, and what takes the place of a hosted service. */
+export const HONEST: { real: Said; standIn: Said }[] = [
+  { real: { plain: 'The planner itself. Both phones run its actual code.', technical: 'The app’s React and TypeScript source, renamed and recoloured, with one file swapped.' }, standIn: { plain: 'The hosted service it normally talks to, rebuilt small enough to fit in this tab.', technical: 'supabase-js, replaced by a client for the in-browser server.' } },
+  { real: { plain: 'The database, and the rules about who may see what.', technical: 'Postgres compiled to WebAssembly, with the app’s own migrations and RLS policies.' }, standIn: { plain: 'Signing in. Each phone is already signed in as its owner.', technical: 'Google OAuth. Each frame starts with a session.' } },
+  { real: { plain: 'The wording and timing of the morning message.', technical: 'buildMessage(), dueItems() and isSendTime() from the server code.' }, standIn: { plain: 'Delivering it. The message is shown here, not sent to a phone.', technical: 'Web Push delivery and the hourly cron call.' } },
+]
