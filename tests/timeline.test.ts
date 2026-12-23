@@ -33,3 +33,9 @@ describe('the story', () => {
     for (let u = 0; u < T.end; u += 0.05) { const sc = sceneAt(restOf(u)); expect(sc.c % 1).toBeCloseTo(0, 5); expect([0, 1]).toContain(Math.round(sc.turn * 1000) / 1000) }
   })
 })
+describe('the sides of the phones', () => {
+  const seen = (i: number, u: number, w: number, h: number) => !headOn(poseOf(i, sceneAt(u), w, h), sizeOf(i, w), w, h)
+  it('are out of sight only when a phone is met head-on', () => {
+    for (const [w, h] of SIZES.filter(([w]) => w >= 860)) expect([seen(LAST, stepAt(LAST) + 0.2, w, h), seen(0, T.end, w, h), seen(LAST, T.end, w, h)], `${w}x${h}`).toEqual([false, true, true])
+  })
+})
