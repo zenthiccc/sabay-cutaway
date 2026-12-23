@@ -82,3 +82,8 @@ function useFlights(act: string) {
     })
   }, [act])
 }
+
+/** Words that stay put while the scene behind them moves, fading at both ends. */
+function Caption({ from, to, name, children }: { from: number; to: number; name: string; children: ReactNode }) {
+  return <div className="caption" data-from={from} data-to={to} data-name={name}>{children}</div>
+}
