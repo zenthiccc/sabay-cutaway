@@ -29,3 +29,7 @@ async function fetchAll<T>(table: Table): Promise<T[]> {
     if (data.length < PAGE) return rows
   }
 }
+
+export function useRows<T>(table: Table) {
+  return useQuery({ queryKey: [table], queryFn: () => fetchAll<T>(table) })
+}
