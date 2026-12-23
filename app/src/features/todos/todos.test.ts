@@ -52,3 +52,33 @@ describe('sortDone', () => {
     expect(ids(sorted)).toEqual(['just-done', 'imported-late', 'imported-early'])
   })
 })
+
+describe('links', () => {
+  it('reads one link per line with an optional label', () => {
+    const { links, invalid } = parseLinks(
+      'Call link https://call.example/j/1\n\nhttps://docs.example/a\nexample.com/page',
+    )
+    expect(invalid).toEqual([])
+    expect(links).toEqual([
+      { url: 'https://call.example/j/1', label: 'Call link' },
+      { url: 'https://docs.example/a' },
+      { url: 'https://example.com/page' },
+    ])
+  })
+
+  it('rejects lines that are not web addresses', () => {
+    const { links, invalid } = parseLinks('javascript:alert(1)\njust some words\nhttps://ok.example')
+    expect(links).toEqual([{ url: 'https://ok.example' }])
+    expect(invalid).toEqual(['javascript:alert(1)', 'just some words'])
+  })
+
+  it('round-trips through the editor text', () => {
+    const links = [{ url: 'https://a.example/x', label: 'Survey' }, { url: 'https://b.example' }]
+    expect(parseLinks(formatLinks(links)).links).toEqual(links)
+  })
+
+  it('labels a link by its site name when it has no label', () => {
+    expect(linkLabel({ url: 'https://www.docs.example/d/1' })).toBe('docs.example')
+    expect(linkLabel({ url: 'https://x.example', label: 'Notes' })).toBe('Notes')
+  })
+})
