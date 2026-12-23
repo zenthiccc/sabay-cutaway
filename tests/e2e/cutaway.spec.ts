@@ -252,3 +252,15 @@ test('phones seen from the side show their sides', async ({ page }) => {
   await expect.poll(() => sides(0)).toBe('visible')
   await expect.poll(() => sides(8)).toBe('visible')
 })
+
+test('a message on the phone keeps clear of the tabs', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await page.getByRole('switch', { name: 'Make the next save fail' }).check()
+  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  const toast = mika(page).getByText("Couldn't save that change")
+  await expect(toast).toBeVisible()
+  const bottom = await toast.evaluate((e) => e.getBoundingClientRect().bottom)
+  const tabs = await mika(page).getByRole('navigation', { name: 'Main' }).last().evaluate((e) => e.getBoundingClientRect().top)
+  expect(tabs - bottom).toBeGreaterThanOrEqual(12)
+})
