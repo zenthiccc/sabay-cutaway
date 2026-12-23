@@ -96,3 +96,21 @@ export function isTicked(reminder: Reminder, today: string): boolean {
   if (reminder.repeat === 'once') return reminder.done_at !== null
   return reminder.last_done_at !== null && toISODate(new Date(reminder.last_done_at)) === today
 }
+
+/**
+ * Sorts soonest first, then by title, with reminders that have no date after
+ * the dated ones. One ticked today keeps the place it had before the tick, so
+ * the row does not jump away from the pointer and the tick is easy to undo.
+ */
+export function byDue(today: string): (a: Reminder, b: Reminder) => number {
+  const place = (reminder: Reminder) =>
+    reminder.repeat !== 'once' && isTicked(reminder, today) ? reminder.last_due : reminder.due_date
+  return (a, b) => {
+    const [dateA, dateB] = [place(a), place(b)]
+    if (dateA === null || dateB === null) {
+      if (dateA !== dateB) return dateA === null ? 1 : -1
+      return a.title.localeCompare(b.title)
+    }
+    return dateA.localeCompare(dateB) || a.title.localeCompare(b.title)
+  }
+}
