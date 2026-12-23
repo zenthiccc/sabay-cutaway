@@ -69,3 +69,41 @@ export interface Reminder {
   created_at: string
   updated_at: string
 }
+
+export type BlockKind = 'class' | 'review' | 'work' | 'other' | 'routine'
+
+/** A block of time that repeats every week on one weekday. */
+export interface ScheduleBlock {
+  id: string
+  owner_id: string
+  /** `routine` blocks make up the daily routine; the rest show in the timetable. */
+  kind: BlockKind
+  /** 0 = Sunday. */
+  day_of_week: number
+  start_time: string
+  /** Null for a moment with no length; earlier than the start when it runs past midnight. */
+  end_time: string | null
+  title: string
+  location: string | null
+  note: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** The two views of the Schedule screen. */
+export type ScheduleLayer = 'timetable' | 'routine'
+
+/**
+ * What a person has written about a whole timetable or routine: a short label
+ * (the term it is for) and a longer note (where it comes from, links). The row
+ * exists only while one of the two is set.
+ */
+export interface ScheduleLabel {
+  id: string
+  owner_id: string
+  layer: ScheduleLayer
+  label: string | null
+  note: string | null
+  created_at: string
+  updated_at: string
+}
