@@ -363,3 +363,87 @@ function Timetable({
     </div>
   )
 }
+
+const timeColumn = 'w-32 shrink-0 text-sm tabular-nums sm:w-40'
+
+function Routine({
+  blocks,
+  day,
+  onEdit,
+}: {
+  blocks: ScheduleBlock[]
+  day: number
+  onEdit: (block: ScheduleBlock) => void
+}) {
+  const timeline = dayTimeline(blocks, day)
+  if (timeline.length === 0) {
+    return (
+      <p className="py-8 text-center text-sm text-slate-500">
+        Nothing planned for {WEEKDAYS[day]}.
+      </p>
+    )
+  }
+  const free = freeMinutes(timeline)
+
+  return (
+    <div>
+      <DayBar timeline={timeline} />
+      <p className="mt-2 text-sm text-slate-600">
+        {free > 0 ? `${formatDuration(free)} free on ${WEEKDAYS[day]}` : `No free time on ${WEEKDAYS[day]}`}
+      </p>
+
+      <ul className="mt-3 space-y-1">
+        {timeline.map((segment, index) => {
+          const length = segment.end - segment.start
+
+          if (segment.kind === 'free') {
+            return (
+              <li
+                key={`free-${index}`}
+                className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-slate-500"
+              >
+                <span className={timeColumn}>
+                  {formatTimeRange(hmOf(segment.start), hmOf(segment.end))}
+                </span>
+                <span className="min-w-0 flex-1 text-sm">Free</span>
+                <span className="shrink-0 text-xs tabular-nums">{formatDuration(length)}</span>
+              </li>
+            )
+          }
+
+          const block = segment.block!
+          const carried = segment.kind === 'carried'
+          return (
+            <li key={`${segment.kind}-${block.id}`}>
+              <button
+                type="button"
+                onClick={() => onEdit(block)}
+                className={`flex w-full flex-wrap items-baseline gap-x-4 gap-y-0.5 rounded-lg border-l-4 border-accent bg-slate-50 px-3 py-2 text-left hover:bg-slate-100 ${focusRing}`}
+              >
+                <span className={`${timeColumn} text-slate-600`}>
+                  {carried ? formatTimeRange(hmOf(segment.start), hmOf(segment.end)) : rangeOf(block)}
+                </span>
+                <span className="min-w-0 flex-1 text-sm text-slate-900">
+                  {block.title}
+                  {carried && (
+                    <span className="block text-xs text-slate-500">
+                      Continues from {WEEKDAYS[block.day_of_week]}
+                    </span>
+                  )}
+                  {block.note && <span className="block text-xs text-slate-500">{block.note}</span>}
+                </span>
+                {block.end_time && (
+                  <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                    {formatDuration(
+                      carried ? length : durationMinutes(block.start_time, block.end_time),
+                    )}
+                  </span>
+                )}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
