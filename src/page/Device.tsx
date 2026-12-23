@@ -19,3 +19,23 @@ const WALLS: CSSProperties[] = (() => {
     return { width: long, height: DEEP, left: (x + x2 - long) / 2, top: (y + y2 - DEEP) / 2, '--shade': `${light.toFixed(1)}%`, transform: `translateZ(${-DEEP / 2}px) rotateZ(${turn.toFixed(4)}rad) rotateX(90deg)` } as CSSProperties
   })
 })()
+
+function useClock() {
+  const [time, setTime] = useState(() => new Date())
+  useEffect(() => { const t = setInterval(() => setTime(new Date()), 10_000); return () => clearInterval(t) }, [])
+  return `${time.getHours() % 12 || 12}:${String(time.getMinutes()).padStart(2, '0')}`
+}
+
+function StatusBar({ signal, clock }: { signal: boolean; clock: boolean }) {
+  const time = useClock()
+  return (
+    <div className="status" aria-hidden="true">
+      <span>{clock && time}</span>
+      <span>
+        <svg width="18" height="12" viewBox="0 0 18 12" data-off={!signal || undefined}>{[4, 6, 8.5, 12].map((h, i) => <rect key={h} x={i * 5} y={12 - h} width="3" height={h} rx="1" />)}</svg>
+        {signal && <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.500 2.400c2.300 0 4.400.900 6 2.400l1.100-1.200A10.400 10.400 0 0 0 8.500.700C5.800.700 3.300 1.800 1.400 3.600l1.100 1.200a8.700 8.700 0 0 1 6-2.400Zm0 3.700c1.300 0 2.500.500 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.900-.800 2.100-1.300 3.400-1.300Zm2.100 2.700a3.100 3.100 0 0 0-4.200 0l2.100 2.200 2.100-2.200Z" /></svg>}
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="17" height="9" rx="2.500" /><path d="M25 4.500v4c.800-.300 1.400-1.100 1.400-2s-.600-1.700-1.400-2Z" opacity=".5" /></svg>
+      </span>
+    </div>
+  )
+}
