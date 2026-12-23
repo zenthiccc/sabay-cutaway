@@ -29,3 +29,31 @@ export function addDays(iso: string, days: number): string {
 export function daysUntil(targetISO: string, fromISO: string): number {
   return Math.round((utcMs(targetISO) - utcMs(fromISO)) / DAY_MS)
 }
+
+export function daysLeftLabel(days: number): string {
+  if (days === 0) return 'Today'
+  const n = Math.abs(days)
+  const unit = n === 1 ? 'day' : 'days'
+  return days > 0 ? `${n} ${unit} left` : `${n} ${unit} ago`
+}
+
+/** "Nov 24", or "Nov 24, 2027" when the year differs from today's. */
+export function formatDate(iso: string, todayIso: string): string {
+  const sameYear = iso.slice(0, 4) === todayIso.slice(0, 4)
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(utcMs(iso)))
+}
+
+export function formatLongDate(iso: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(utcMs(iso)))
+}
