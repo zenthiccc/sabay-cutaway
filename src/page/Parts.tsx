@@ -6,7 +6,7 @@ import { useSource } from './code'
 import { KIND, plainFor, titleOf } from './content'
 import { arc, shine } from './light'
 import { ease, redraw, useScrub } from './scroll'
-import { openPart, setRoom, useStore } from './store'
+import { openPart, patch, useStore } from './store'
 
 const ORDER: Kind[] = ['component', 'hook', 'client', 'helper', 'server', 'endpoint', 'rule', 'table']
 const MANY: Record<Kind, [plain: string, technical: string]> = {
@@ -124,7 +124,8 @@ export function Parts() {
   const id = useStore((s) => s.part)
   const part = partOf(id)!
   const lines = useSource(part)
-  useScrub(ref, ({ here }) => { if (here) setRoom(0) })
+  // From here down the page is light, and the bar changes as the edge passes under it.
+  useScrub(ref, ({ here, past }) => patch({ dark: !here && past === 0 }))
   useEffect(() => { pane.current?.scrollTo(0, 0) }, [id])
   const plain = words === 'plain'
   return (

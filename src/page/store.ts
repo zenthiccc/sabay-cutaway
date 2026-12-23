@@ -35,7 +35,7 @@ export function partFromHash(hash: string): string | null {
   } catch { return null }
 }
 export const useStore = create<State>(() => ({
-  words: 'plain', server: null, failed: null, phones: {}, act: 'hero', step: -1, dark: false, front: 'mika', offline: false,
+  words: 'plain', server: null, failed: null, phones: {}, act: 'hero', step: -1, dark: true, front: 'mika', offline: false,
   part: (typeof location === 'undefined' ? null : partFromHash(location.hash)) ?? FIRST_PART,
 }))
 /** Only tells listeners when something is different, so it is safe to call on every frame. */
