@@ -47,7 +47,7 @@ people. Its name, colours, typeface, icon and data are changed here, and Mika, T
   one screen, so nothing moves when a phone's browser hides its toolbar.
 - `light.ts` draws the travelling light on one canvas. Each section says where it should be, and live saves fly it along a path.
 - `Device.tsx` is the phone: a 393 by 852 point screen with the status bar, island and home indicator where an installed web
-  app would have them, in a Space Black body with real sides.
+  app would have them, in a Space Black body with real sides. The status bar is drawn to the measurements of iOS 27.3.
 - The page never takes over scrolling. With reduced motion switched on it shows resting positions only.
 
 ## Run it
