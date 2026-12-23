@@ -8,4 +8,7 @@ const source = (id: string) => { const p = partOf(id)!; return readFileSync(p.fi
 
 describe('what the cutaway says is true of the code', () => {
   it('explains only parts that exist', () => { expect(Object.keys(PLAIN).filter((id) => !partOf(id))).toEqual([]) })
+  it('pins every note to a line that is there', () => {
+    for (const [id, notes] of Object.entries(NOTES)) for (const n of notes) expect(source(id).split('\n').some((l) => l.includes(n.at)), `${id}: ${n.at}`).toBe(true)
+  })
 })
