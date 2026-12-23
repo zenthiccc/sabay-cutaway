@@ -12,3 +12,10 @@ html { scrollbar-width: none; scrollbar-gutter: auto; }
 :root, [data-theme='sea'] { --accent: #2b6a8a; --accent-strong: #14212b; --accent-soft: #e6eef3; --accent-ink: #1f526c; }
 body { background: #f5f7f8; }
 .font-display { font-stretch: 108%; }
+
+/* The strip the home indicator sits on. In a frame the real safe area is zero. */
+@media (width < 64rem) { nav[aria-label='Main'].fixed { padding-bottom: 34px; } #root main { padding-bottom: 130px; }
+  /* The app keeps its messages 5rem up, clear of tabs without that strip. */
+  #root [role='alert'].fixed { bottom: calc(5rem + 34px); } }
+button, a { -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; }
