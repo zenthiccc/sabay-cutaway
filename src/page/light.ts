@@ -129,3 +129,9 @@ function draw(t: number) {
   if (moving) raf = requestAnimationFrame(draw)
   else last = 0
 }
+const wake = () => { if (!calm?.matches) raf ||= requestAnimationFrame(draw) }
+
+/** Called around each drawing of the page. A light nobody asks for goes out. */
+export function beginLight() { asked = null }
+export function endLight() { goal = asked ?? { ...goal, a: 0, ring: 0, fall: 0 }; wake() }
+export function shine(s: Shine) { asked = { ...OFF, a: 1, ...s } }
