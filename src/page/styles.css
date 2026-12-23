@@ -161,8 +161,8 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 
 /* Your turn */
 .caption[data-name=turn] { width: min(31vw, 470px); }
-.switches { margin-top: 26px; border-top: 1px solid var(--rule); }
-.switches label { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--rule); cursor: pointer; font-weight: 520; position: relative; }
+.switches { margin-top: 26px; border-top: 1px solid var(--edge); }
+.switches label { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--edge); cursor: pointer; font-weight: 520; position: relative; }
 .switches input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .switches i { order: 2; margin-left: auto; width: 42px; height: 24px; border-radius: 12px; background: #9aa8b3; position: relative; transition: background .18s; }
 .switches i::after { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .18s; }
