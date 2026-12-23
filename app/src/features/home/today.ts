@@ -52,3 +52,23 @@ export function agendaStatus(item: AgendaItem, minutes: number): 'past' | 'now' 
   if (minutes >= end && minutes > item.start) return 'past'
   return minutes >= item.start ? 'now' : 'ahead'
 }
+
+/**
+ * Where a person is in their daily routine: the whole day laid out, the stretch
+ * they are in now (which may be free time), and the planned blocks still to
+ * come today. Empty without a routine for that day.
+ */
+export function routineNow(
+  blocks: readonly ScheduleBlock[],
+  ownerId: string,
+  weekday: number,
+  minutes: number,
+): { timeline: Segment[]; current: Segment | null; upcoming: Segment[] } {
+  const routine = blocks.filter((block) => block.owner_id === ownerId && block.kind === 'routine')
+  const timeline = dayTimeline(routine, weekday)
+  return {
+    timeline,
+    current: timeline.find((segment) => segment.start <= minutes && minutes < segment.end) ?? null,
+    upcoming: timeline.filter((segment) => segment.kind === 'block' && segment.start > minutes),
+  }
+}
