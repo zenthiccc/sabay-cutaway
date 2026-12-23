@@ -39,3 +39,21 @@ function StatusBar({ signal, clock }: { signal: boolean; clock: boolean }) {
     </div>
   )
 }
+
+export function Device({ children, light = false, signal = true, clock = true }: { children: ReactNode; light?: boolean; signal?: boolean; clock?: boolean }) {
+  return (
+    <div className="device" data-light={light || undefined}>
+      <i className="back" />
+      {WALLS.map((style, i) => <i key={i} className="wall-side" style={style} />)}
+      {['mute', 'up', 'down', 'power'].map((b) => <i key={b} className={`key ${b}`} />)}
+      <div className="body">
+        <div className="screen">
+          {children}
+          <StatusBar signal={signal} clock={clock} />
+          <i className="island" />
+          <i className="home" />
+        </div>
+      </div>
+    </div>
+  )
+}
