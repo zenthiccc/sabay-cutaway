@@ -134,3 +134,15 @@ test('less motion still tells the whole story', async ({ page }) => {
   for (const k of [0, 4, 8]) { await to(page, stepAt(k) + 0.3); await says(page, TITLES[k]) }
   await count(theo(page), 2)
 })
+
+test('works on a small screen @small', async ({ page }) => {
+  const problems = await open(page)
+  for (const k of [0, 2, 5, 8]) { await to(page, stepAt(k) + 0.3); await says(page, TITLES[k]) }
+  await count(theo(page), 2)
+  await to(page, T.turn + 0.4)
+  await page.getByRole('button', { name: 'Show Theo’s phone' }).tap()
+  await theo(page).getByRole('checkbox', { name: 'Mark as done: Send photos to the café' }).tap()
+  await count(mika(page), 3)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(problems).toEqual([])
+})
