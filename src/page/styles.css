@@ -49,7 +49,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .world { position: absolute; inset: 0 0 auto; height: 100svh; perspective: 1900px; perspective-origin: 62% 46%; pointer-events: none; }
 .stage[data-act=turn] .phone { pointer-events: auto; }
 .slab { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
-.sheet::before, .plate::before { content: ''; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-12px); background: #0a151c; }
+.sheet::before, .plate::before { content: ''; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-12px); background: #0b0b0c; }
 
 .slab[data-ghost]::before { display: none; }
 
