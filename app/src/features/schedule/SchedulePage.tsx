@@ -75,3 +75,38 @@ function timetableEnd(block: ScheduleBlock): number {
   const end = minutesOf(block.end_time)
   return end > start ? end : DAY_MINUTES
 }
+
+function DayTabs({
+  day,
+  today,
+  onSelect,
+  className,
+}: {
+  day: number
+  today: number
+  onSelect: (day: number) => void
+  className?: string
+}) {
+  return (
+    <div role="group" aria-label="Day of the week" className={`flex gap-1 ${className ?? ''}`}>
+      {WEEK_ORDER.map((weekday) => (
+        <button
+          key={weekday}
+          type="button"
+          aria-pressed={day === weekday}
+          aria-label={weekday === today ? `${WEEKDAYS[weekday]} (today)` : WEEKDAYS[weekday]}
+          onClick={() => onSelect(weekday)}
+          className={`flex-1 rounded-lg px-1 py-2 text-sm font-medium ${focusRing} ${
+            day === weekday
+              ? 'bg-accent-strong text-white'
+              : weekday === today
+                ? 'bg-accent-soft text-accent-ink'
+                : 'bg-white text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          {WEEKDAYS[weekday].slice(0, 3)}
+        </button>
+      ))}
+    </div>
+  )
+}
