@@ -572,3 +572,152 @@ function LayerDetails({
     </div>
   )
 }
+
+function OwnerSchedule({
+  owner,
+  blocks,
+  labels,
+  initialLayer,
+}: {
+  owner: Profile
+  blocks: ScheduleBlock[]
+  /** Null when labels and notes could not be loaded; that part is then left out. */
+  labels: ScheduleLabel[] | null
+  initialLayer: ScheduleLayer
+}) {
+  const { insert, update, remove } = useRowMutations<ScheduleBlock>('schedule_blocks')
+  // Read once when the section mounts, so rendering stays pure.
+  const [today] = useState(() => new Date().getDay())
+  const [layer, setLayer] = useState<ScheduleLayer>(initialLayer)
+  const [day, setDay] = useState(today)
+  // The block being edited, or the starting values of one being added.
+  const [editing, setEditing] = useState<ScheduleBlock | NewBlock | null>(null)
+  const existing = editing && 'id' in editing ? editing : undefined
+  const adding = editing && !('id' in editing) ? editing : undefined
+  // The day and times in the overlay's form, kept so the timetable can draw them.
+  const [preview, setPreview] = useState<NewBlock | null>(null)
+  const close = () => {
+    setEditing(null)
+    setPreview(null)
+  }
+
+  const timetable = blocks.filter((block) => block.kind !== 'routine')
+  const routine = blocks.filter((block) => block.kind === 'routine')
+
+  function save(values: BlockValues) {
+    if (existing) {
+      update.mutate({ id: existing.id, patch: values })
+    } else {
+      const now = new Date().toISOString()
+      insert.mutate({ id: crypto.randomUUID(), owner_id: owner.id, ...values, created_at: now, updated_at: now })
+    }
+    close()
+  }
+
+  return (
+    <section data-theme={owner.theme} aria-label={`${owner.display_name}'s schedule`} className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="group" aria-label="Which schedule" className="flex rounded-lg bg-slate-100 p-1">
+          {(['timetable', 'routine'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={layer === option}
+              onClick={() => setLayer(option)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium ${focusRing} ${
+                layer === option ? 'bg-white text-accent-ink shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {option === 'timetable' ? 'Timetable' : 'Daily routine'}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditing({ day })}
+          className={`ml-auto inline-flex items-center gap-1 ${quietButton}`}
+        >
+          <PlusIcon className="size-4" />
+          Add block
+        </button>
+      </div>
+
+      {labels && (
+        <LayerDetails
+          key={layer}
+          owner={owner}
+          layer={layer}
+          details={labels.find((label) => label.layer === layer)}
+        />
+      )}
+
+      <DayTabs
+        day={day}
+        today={today}
+        onSelect={setDay}
+        className={layer === 'timetable' ? 'lg:hidden' : ''}
+      />
+
+      <div
+        // Re-keyed so a change of view or day fades in instead of snapping.
+        key={`${layer}-${day}`}
+        className="fade-in rounded-2xl border border-slate-200 bg-white p-3 lg:p-4"
+      >
+        {layer === 'timetable' ? (
+          <>
+            <Timetable
+              blocks={timetable}
+              day={day}
+              today={today}
+              onEdit={setEditing}
+              onCreate={setEditing}
+              preview={adding ? (preview ?? adding) : null}
+            />
+            <p className="mt-3 text-center text-xs text-slate-500">
+              {timetable.length === 0 && 'No timetable yet. '}
+              Click or drag on an empty time to add a class, work shift or review block.
+            </p>
+          </>
+        ) : routine.length > 0 ? (
+          <Routine blocks={routine} day={day} onEdit={setEditing} />
+        ) : (
+          <p className="py-8 text-center text-sm text-slate-500">
+            No daily routine yet. Add what you do at each time of day.
+          </p>
+        )}
+      </div>
+
+      {editing && (
+        <Dialog
+          title={
+            existing
+              ? 'Edit block'
+              : layer === 'timetable'
+                ? 'New timetable block'
+                : 'New routine block'
+          }
+          onClose={() => close()}
+        >
+          <BlockForm
+            layer={existing ? (existing.kind === 'routine' ? 'routine' : 'timetable') : layer}
+            initial={existing}
+            defaultDay={adding?.day ?? day}
+            defaultStart={adding?.start}
+            defaultEnd={adding?.end}
+            onPreview={existing || layer !== 'timetable' ? undefined : setPreview}
+            onSubmit={save}
+            onCancel={() => close()}
+            onDelete={
+              existing
+                ? () => {
+                    remove.mutate(existing.id)
+                    close()
+                  }
+                : undefined
+            }
+          />
+        </Dialog>
+      )}
+    </section>
+  )
+}
