@@ -77,3 +77,74 @@ function CountdownForm({
     </form>
   )
 }
+
+function CountdownCard({
+  countdown,
+  today,
+  featured,
+  onSave,
+  onDelete,
+}: {
+  countdown: Countdown
+  today: string
+  /** The next one coming up gets the large, filled treatment. */
+  featured: boolean
+  onSave: (values: { title: string; target_date: string }) => void
+  onDelete: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const days = daysUntil(countdown.target_date, today)
+  const unit = Math.abs(days) === 1 ? 'day' : 'days'
+  const caption = days === 0 ? 'It is today' : days > 0 ? `${unit} left` : `${unit} ago`
+
+  const tone = featured
+    ? 'bg-accent-strong text-white sm:flex-row sm:items-end sm:justify-between p-6 md:p-8'
+    : `border border-slate-200 bg-white p-5 ${days < 0 ? 'text-slate-400' : 'text-slate-900'}`
+  const muted = featured ? 'text-white/70' : 'text-slate-500'
+
+  return (
+    <article className={`flex flex-col gap-4 rounded-2xl ${tone}`}>
+      <div>
+        <p
+          className={`font-display leading-none font-semibold tabular-nums ${
+            featured ? 'text-7xl md:text-8xl' : 'text-5xl'
+          } ${featured || days < 0 ? '' : 'text-accent-ink'}`}
+        >
+          {days === 0 ? 'Today' : Math.abs(days)}
+        </p>
+        <p className={`mt-2 text-sm ${muted}`}>{caption}</p>
+      </div>
+      <div className={featured ? 'sm:text-right' : ''}>
+        <h2 className={`font-display font-semibold ${featured ? 'text-2xl' : 'text-lg'}`}>
+          {countdown.title}
+        </h2>
+        <p className={`text-sm ${muted}`}>{formatLongDate(countdown.target_date)}</p>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label={`Edit ${countdown.title}`}
+          className={`mt-2 rounded text-sm font-medium underline underline-offset-2 ${muted} ${focusRing} ${
+            featured ? 'hover:text-white' : 'hover:text-slate-900'
+          }`}
+        >
+          Edit
+        </button>
+      </div>
+
+      {editing && (
+        <Dialog title="Edit countdown" onClose={() => setEditing(false)}>
+          <CountdownForm
+            initial={countdown}
+            submitLabel="Save changes"
+            onCancel={() => setEditing(false)}
+            onDelete={onDelete}
+            onSubmit={(values) => {
+              onSave(values)
+              setEditing(false)
+            }}
+          />
+        </Dialog>
+      )}
+    </article>
+  )
+}
