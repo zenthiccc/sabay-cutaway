@@ -29,4 +29,17 @@ describe('the in-browser database', () => {
     const res = await server.request({ as: 'mika', method: 'PATCH', table: 'profiles', body: { display_name: 'x' }, filters: [{ column: 'id', op: 'eq', value: MIKA }] })
     expect(res.error?.message).toMatch(/permission denied/)
   })
+  it('announces a change after the write, in order', async () => {
+    const steps: StepName[] = []
+    const heard: string[] = []
+    const stopTrace = onTrace((e) => steps.push(e.step))
+    const stop = server.onChange((c) => heard.push(c.table))
+    const id = ((await server.request({ as: 'mika', method: 'GET', table: 'todos' })).data![0] as { id: string }).id
+    const db = createDemoClient(async () => server, 'mika')
+    const { error } = await db.from('todos').update({ done: true }).eq('id', id)
+    expect(error).toBeNull()
+    expect(steps).toEqual(['request', 'access', 'write', 'announce'])
+    expect(heard).toEqual(['todos'])
+    stop(); stopTrace()
+  })
 })
