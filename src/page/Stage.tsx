@@ -87,3 +87,32 @@ function useFlights(act: string) {
 function Caption({ from, to, name, children }: { from: number; to: number; name: string; children: ReactNode }) {
   return <div className="caption" data-from={from} data-to={to} data-name={name}>{children}</div>
 }
+
+interface Line { id: number; who: Person | null; text: string }
+/** What the two phones and the database are doing, in order. */
+function useNews(): Line[] {
+  const server = useStore((s) => s.server)
+  const on = useStore((s) => s.act === 'turn' || s.act === 'system')
+  const [lines, setLines] = useState<Line[]>([])
+  useEffect(() => {
+    if (!server || !on) return
+    let id = 0, told = false
+    const say = (who: Person | null, text: string) => setLines((now) => [{ id: Date.now() + id++, who, text }, ...now].slice(0, 5))
+    const stopTrace = onTrace((e) => {
+      if (e.person !== 'mika' && e.person !== 'theo') return
+      if (e.step === 'request') say(e.person, `${WHO[e.person]}’s phone sent a change.`)
+      if (e.step === 'write') say(null, `The database saved it in ${Math.max(1, Math.round(e.ms ?? 0))} ms.`)
+      if (e.step === 'refused') say(e.person, `The save failed, so ${WHO[e.person]}’s phone took the change back.`)
+      if (e.step === 'announce') { told = true; say(null, 'Both phones were told to look again.') }
+    })
+    let seen = server.log[0]?.id ?? 0
+    const stopLog = server.subscribeLog(() => {
+      const newest = server.log[0]
+      if (newest.id === seen) return
+      seen = newest.id
+      if (told && newest.method === 'GET' && newest.as !== 'service' && newest.as !== 'stranger') { say(newest.as, `${WHO[newest.as]}’s phone has the new version.`); if (newest.as === 'theo') told = false }
+    })
+    return () => { stopTrace(); stopLog() }
+  }, [server, on])
+  return lines
+}
