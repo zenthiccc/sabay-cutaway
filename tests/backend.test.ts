@@ -25,4 +25,8 @@ describe('the in-browser database', () => {
     const write = await server.request({ as: 'stranger', method: 'POST', table: 'countdowns', body: { title: 'x', target_date: '2030-01-01' } })
     expect(write.error?.message).toMatch(/row-level security/)
   })
+  it('does not let a member rewrite the members list', async () => {
+    const res = await server.request({ as: 'mika', method: 'PATCH', table: 'profiles', body: { display_name: 'x' }, filters: [{ column: 'id', op: 'eq', value: MIKA }] })
+    expect(res.error?.message).toMatch(/permission denied/)
+  })
 })
