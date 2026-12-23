@@ -99,3 +99,67 @@ export function Reading() {
     </section>
   )
 }
+
+const FROM = 5, UNTIL = 9
+/** Scrolling is the clock: from five in the morning until the message arrives. */
+export function Morning() {
+  const ref = useRef<HTMLElement>(null)
+  const words = useStore((s) => s.words)
+  const message = useMessage('mika')
+  const [hour, setHour] = useState(FROM)
+  const sent = isSendTime({ date: todayISO(), hour }, null)
+  useScrub(ref, ({ p: whole, u, w, h, still, here }) => {
+    const el = ref.current!
+    const lead = 1 / 3.4, p = clamp((whole - lead) / (1 - lead))
+    el.style.setProperty('--e', (still ? 1 : clamp((u - 0.5) / 0.5)).toFixed(3))
+    const t = still ? (p < 0.5 ? FROM : 8.2) : mix(FROM, UNTIL, clamp(p * 1.12 - 0.04))
+    const minutes = Math.round((t % 1) * 60)
+    const shown = Math.floor(t) + (minutes === 60 ? 1 : 0)
+    setHour(shown)
+    el.querySelector('.clock')!.textContent = `${shown}:${String(minutes % 60).padStart(2, '0')}`
+    const day = ease(t, 6.95, 7.75)
+    el.style.setProperty('--day', day.toFixed(3))
+    el.style.setProperty('--sun', ease(t, 5.6, 8.6).toFixed(3))
+    el.style.setProperty('--glow', (ease(t, 5.7, 7.3) * (1 - ease(t, 7.7, 8.7))).toFixed(3))
+    el.style.setProperty('--before', (1 - ease(t, 6.7, 7)).toFixed(3))
+    el.style.setProperty('--after', ease(t, 7.5, 7.85).toFixed(3))
+    el.style.setProperty('--arrive', glide(t, 8.02, 8.3).toFixed(3))
+    if (here) setRoom(1 - day)
+    if (still) return
+    const sun = middle(el.querySelector('.sun')!)
+    if (u > 0.08 && u < 1.02) shine({ ...arc(left.reading, { x: sun.x, y: Math.min(sun.y, h + 20) }, -h * 0.08, ease(u, 0.12, 0.98)), r: mix(5, 11, ease(u, 0.4, 1)) })
+    // At eight a piece of the sun becomes the message.
+    if (t > 7.55 && whole <= 1) {
+      const icon = middle(el.querySelector('.push img')!), k = glide(t, 7.62, 8.06)
+      if (whole < 1 || icon.y > 0) shine({ ...arc(sun, icon, isSmall(w) ? 20 : h * 0.08, k), r: mix(12, 8, k), a: ease(t, 7.55, 7.66) * (1 - ease(t, 8.06, 8.2)), ring: clamp((t - 8.05) / 0.3) })
+    }
+  })
+  return (
+    <section ref={ref} id="morning" className="morning" aria-label="The morning message">
+      <div className="pin">
+        <div className="glow" aria-hidden="true" />
+        <div className="sun" aria-hidden="true" />
+        <div className="says">
+          <div className="before">
+            <h2>{words === 'plain' ? 'It also works while you sleep' : 'An hourly job that checks local time'}</h2>
+            <p>{words === 'plain' ? 'Once an hour, a timer in the database asks the same question: is it morning yet where this phone is? For now the answer is no, so nothing is sent.' : 'pg_cron calls a serverless function every hour. isSendTime() checks each subscription’s own time zone and what it was last sent.'}</p>
+          </div>
+          <div className="after">
+            <h2>{words === 'plain' ? 'At eight, the day arrives in one message' : 'One digest, built from live rows'}</h2>
+            <p>{words === 'plain' ? 'The app’s own server code wrote this just now, from what is in the database. If you ticked something off earlier, it is already gone from the list.' : 'dueItems() and buildMessage() ran against the Postgres in this tab. Only the hour is pretend.'}</p>
+          </div>
+        </div>
+        <div className="lock" data-sent={sent || undefined}><Device light clock={false}>
+          <div className="wall">
+          <p className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <p className="clock">5:00</p>
+          <div className="push" aria-hidden={!sent}>
+            <img src="/sabay-icon.svg" alt="" width="36" height="36" />
+            <div><b>{message?.title ?? 'Nothing due today'}</b>{(message?.body ?? '').split('\n').map((l) => <span key={l}>{l}</span>)}</div>
+          </div>
+          </div>
+        </Device></div>
+      </div>
+    </section>
+  )
+}
