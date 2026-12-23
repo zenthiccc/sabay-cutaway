@@ -44,3 +44,15 @@ function elementsOf(fiber: Fiber): Element[] {
   visit(fiber.child)
   return found
 }
+
+function area(elements: Element[]) {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
+  for (const element of elements) {
+    if (element.checkVisibility && !element.checkVisibility()) continue
+    const r = element.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) continue
+    left = Math.min(left, r.left); top = Math.min(top, r.top)
+    right = Math.max(right, r.right); bottom = Math.max(bottom, r.bottom)
+  }
+  return right > left ? { x: left, y: top, w: right - left, h: bottom - top } : null
+}
