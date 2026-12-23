@@ -135,3 +135,102 @@ function PartnerHere() {
     </details>
   )
 }
+
+const PUSH_TEXT: Record<PushStatus, string> = {
+  checking: 'Checking this device…',
+  on: 'On for this device. Anything due that day, and any countdown that lands on it, arrives here at 8:00 AM.',
+  off: 'Off for this device. Switch on to get what is due each day at 8:00 AM.',
+  install:
+    'On an iPhone, notifications work only in the tracker opened from the Home Screen. In Safari, tap Share, then Add to Home Screen, and open it from there.',
+  blocked:
+    'Notifications are blocked for this site. Allow them in the browser or phone settings, then switch on here.',
+  unsupported: 'This browser cannot show notifications from the tracker.',
+}
+
+/**
+ * The bell: morning notifications on or off for this device. Each phone or
+ * computer is switched on separately, because each one asks for permission.
+ */
+function NotificationsMenu() {
+  const { me } = useMembers()
+  const toast = useToast()
+  const menu = useMenu()
+  const { status, busy, turnOn, turnOff, sendTest } = usePushNotifications(me.id)
+  const [test, setTest] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const on = status === 'on'
+  const canSwitch = on || status === 'off'
+
+  function toggle() {
+    setTest('idle')
+    const action = on ? turnOff : turnOn
+    action().catch(() =>
+      toast.error(on ? 'Could not switch notifications off. Try again.' : 'Could not switch notifications on. Try again.'),
+    )
+  }
+
+  function tryTest() {
+    setTest('sending')
+    sendTest().then(
+      () => setTest('sent'),
+      () => setTest('failed'),
+    )
+  }
+
+  const Icon = on ? BellIcon : BellOffIcon
+
+  return (
+    // In the signed-in person's colours, like the account circle: it is theirs.
+    <details {...menu.props} data-theme={me.theme} className="relative">
+      <summary
+        aria-label={on ? 'Notifications: on' : 'Notifications: off'}
+        className={`grid size-9 cursor-pointer list-none place-items-center rounded-full hover:bg-slate-100 [&::-webkit-details-marker]:hidden ${focusRing} ${
+          on ? 'text-accent-ink' : 'text-slate-500'
+        }`}
+      >
+        <Icon />
+      </summary>
+      {/* On a phone the bell is not at the edge, so the panel spans the
+          screen under the header instead of hanging off the bell. */}
+      <div className="fade-in fixed inset-x-4 top-14 z-20 mt-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg lg:absolute lg:inset-x-auto lg:top-auto lg:right-0 lg:w-72">
+        <div className="flex items-center justify-between gap-3">
+          <p id="notifications-label" className="text-sm font-medium text-slate-900">
+            Notifications
+          </p>
+          {canSwitch && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-labelledby="notifications-label"
+              disabled={busy}
+              onClick={toggle}
+              className={`relative h-6 w-11 shrink-0 rounded-full disabled:opacity-60 ${focusRing} ${
+                on ? 'bg-accent-strong' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm ${on ? 'translate-x-5' : ''}`}
+              />
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-sm text-slate-600">{PUSH_TEXT[status]}</p>
+        {on && (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button
+              type="button"
+              onClick={tryTest}
+              disabled={test === 'sending'}
+              className={`-ml-2 ${quietButton}`}
+            >
+              {test === 'sending' ? 'Sending…' : 'Send a test'}
+            </button>
+            {test === 'sent' && <span className="fade-in text-xs text-slate-500">Sent. It should arrive in a few seconds.</span>}
+            {test === 'failed' && <span className="fade-in text-xs text-red-700">The test did not go through.</span>}
+          </div>
+        )}
+      </div>
+    </details>
+  )
+}
