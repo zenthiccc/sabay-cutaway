@@ -96,3 +96,15 @@ export const sizeOf = (i: number, w: number) => (tall(i) ? PHONE : plateSize(w))
 
 const LYING = { rx: 60, ry: 0, rz: -36 }
 const FLAT = { rx: 0, ry: 0, rz: 0 }
+
+/** A layer facing the visitor. */
+export function faceOf(i: number, w: number, h: number): Pose {
+  const small = isSmall(w)
+  const s = tall(i) ? Math.min(1, ((small ? 0.52 : 0.84) * h) / PHONE.h) : small ? 1 : Math.min(1.08, (w * 0.5) / 640, (h * 0.62) / 440)
+  return { x: small ? w * 0.5 : w * 0.67, y: small ? h * 0.35 : h * 0.53, z: 0, ...FLAT, s, o: 1 }
+}
+/** Where a point on a facing layer is on the screen. */
+export function onFace(i: number, at: { x: number; y: number }, w: number, h: number) {
+  const f = faceOf(i, w, h), size = sizeOf(i, w)
+  return { x: f.x + (at.x - size.w / 2) * f.s, y: f.y + (at.y - size.h / 2) * f.s }
+}
