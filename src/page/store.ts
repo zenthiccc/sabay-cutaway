@@ -22,3 +22,15 @@ interface State {
   /** The part that is open in the last chapter. */
   part: string
 }
+
+/** The part that is open when the address does not name one. */
+export const FIRST_PART = 'TodoRow'
+/** The part an address names, or null when there is none, it is unknown or it cannot be read. */
+export function partFromHash(hash: string): string | null {
+  const name = /^#\/part\/(.+)$/.exec(hash)?.[1]
+  if (!name) return null
+  try {
+    const id = decodeURIComponent(name)
+    return partOf(id) ? id : null
+  } catch { return null }
+}
