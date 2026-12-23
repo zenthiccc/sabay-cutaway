@@ -172,6 +172,19 @@ test('the phone has the proportions of the real one, and the app sits inside its
   expect(await tabs.evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBe(34)
 })
 
+test('the phones keep the depth of the real one at every size', async ({ page }) => {
+  await open(page)
+  // 7.85 mm deep for 71.5 mm across.
+  const shape = (i: number) => page.locator(`.slab[data-i="${i}"]`).evaluate((slab) => {
+    const [x, , z] = (slab as HTMLElement).style.transform.match(/scale3d\((.+?)\)/)![1].split(',').map(Number)
+    return (z * slab.querySelector<HTMLElement>('.wall-side')!.offsetHeight) / (x * slab.querySelector<HTMLElement>('.body')!.offsetWidth)
+  })
+  for (const u of [0, T.stack + 0.4, T.turn + 0.2, T.end]) {
+    await to(page, u)
+    for (const i of [0, 8]) await expect.poll(() => shape(i), { message: `phone ${i} at ${u.toFixed(1)}` }).toBeCloseTo(7.85 / 71.5, 2)
+  }
+})
+
 const GLAZE = 'Mark as done: Glaze the blue mugs'
 /** Mika's own to-do once it is ticked. It sits in the closed list of finished ones. */
 const glazed = (page: Page) => mika(page).getByRole('checkbox', { name: 'Mark as not done: Glaze the blue mugs', includeHidden: true })
