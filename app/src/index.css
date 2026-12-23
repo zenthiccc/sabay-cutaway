@@ -93,3 +93,72 @@ body {
       card-join 300ms ease;
   }
 }
+
+/* The page behind an open overlay stays where it is. The gutter is kept so the
+   page does not jump sideways when its scrollbar goes. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog.overlay[open]) {
+  overflow: hidden;
+}
+
+/* The overlay for adding and editing: rises into place over a dimmed screen.
+   It is laid out inside the part of the screen the on-screen keyboard leaves
+   visible, which Dialog measures into the --visible-* variables. On a phone it
+   is a card at the top of that part, clear of the keyboard; from the sm
+   breakpoint it sits in the middle. */
+dialog.overlay {
+  --gap: 0.75rem;
+  --gap-top: max(var(--gap), env(safe-area-inset-top, 0px));
+  top: var(--visible-top, 0px);
+  bottom: var(--visible-bottom, 0px);
+  width: calc(100% - 2 * var(--gap));
+  max-width: 32rem;
+  max-height: calc(var(--visible-height, 100dvh) - var(--gap-top) - var(--gap));
+  margin: var(--gap-top) auto auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.overlay[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (width >= 40rem) {
+  dialog.overlay {
+    --gap: 1.5rem;
+    margin-block: auto;
+  }
+}
+
+dialog.overlay::backdrop {
+  background-color: rgb(15 23 42 / 0);
+  transition:
+    background-color 180ms ease-out,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.overlay[open]::backdrop {
+  background-color: rgb(15 23 42 / 0.45);
+}
+
+@starting-style {
+  dialog.overlay[open] {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+
+  dialog.overlay[open]::backdrop {
+    background-color: rgb(15 23 42 / 0);
+  }
+}
