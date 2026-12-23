@@ -21,3 +21,23 @@ function Bar() {
     </header>
   )
 }
+
+export function Page() {
+  const light = useRef<HTMLCanvasElement>(null)
+  useEffect(() => mountLight(light.current!), [])
+  useEffect(() => {
+    const read = () => { const id = partFromHash(location.hash); patch({ part: id ?? FIRST_PART }); return id }
+    if (read()) document.getElementById('part')?.scrollIntoView()
+    const on = () => void read()
+    addEventListener('popstate', on)
+    return () => removeEventListener('popstate', on)
+  }, [])
+  return (
+    <>
+      <canvas ref={light} className="light" aria-hidden="true" />
+      <Bar />
+      <main><Stage /><div className="inside"><Statement /><Reading /><Morning /></div><Parts /></main>
+      <Closing />
+    </>
+  )
+}
