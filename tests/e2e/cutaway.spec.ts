@@ -93,3 +93,12 @@ test('the wheel is not trapped by the phones @chrome', async ({ page }) => {
   const y = await page.evaluate(() => scrollY)
   await expect(async () => { await page.mouse.wheel(0, 900); expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y + 200) }).toPass({ timeout: 12_000 })
 })
+
+test('the map sends another tick and opens the part behind a service', async ({ page }) => {
+  await open(page)
+  await to(page, T.end)
+  await page.getByRole('button', { name: 'Tick another to-do' }).click()
+  await count(theo(page), 2)
+  await page.getByRole('button', { name: /^Hourly timer/ }).click()
+  await expect(page.getByRole('heading', { name: 'Hourly timer' })).toBeInViewport({ timeout: 12_000 })
+})
