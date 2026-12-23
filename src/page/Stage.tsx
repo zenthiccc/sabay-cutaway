@@ -160,3 +160,31 @@ function YourTurn() {
     </>
   )
 }
+
+function SystemMap({ size }: { size: { w: number; h: number } }) {
+  const words = useStore((s) => s.words)
+  const { w, h } = size
+  const at = (key: string) => {
+    const n = NODES.find((x) => x.key === key)
+    if (n) return nodeAt(n.x, n.y, w, h)
+    // Cables meet a phone at its edge, not on its screen.
+    const p = poseOf(key === 'mika' ? 0 : LAST, sceneAt(T.end), w, h)
+    const side = key === 'mika' ? 1 : -1
+    return isSmall(w) ? { x: p.x, y: p.y + PHONE.h * p.s * 0.5 + 6 } : { x: p.x + side * (PHONE.w * p.s * 0.5 + 8), y: p.y }
+  }
+  return (
+    <div className="map">
+      <svg width={w} height={h} aria-hidden="true">
+        {CABLES.map((c, i) => {
+          const a = at(c.from), b = at(c.to), m = (a.x + b.x) / 2
+          const d = Math.abs(a.x - b.x) < 40 ? `M${a.x} ${a.y}L${b.x} ${b.y}` : `M${a.x} ${a.y}C${m} ${a.y} ${m} ${b.y} ${b.x} ${b.y}`
+          return <path key={`${c.from}-${c.to}`} d={d} pathLength={1} data-route={c.when ? i : undefined} style={{ '--i': i } as CSSProperties} />
+        })}
+      </svg>
+      {NODES.map((n) => {
+        const p = nodeAt(n.x, n.y, w, h)
+        return <button key={n.key} type="button" className="node" data-key={n.key} style={{ left: p.x, top: p.y }} onClick={() => { openPart(n.part); scrollToId('part') }}><b>{n.name[words]}</b><span>{n.text[words]}</span></button>
+      })}
+    </div>
+  )
+}
