@@ -58,3 +58,20 @@ describe('formatDate', () => {
     expect(formatDate('2027-05-15', '2026-11-15')).toBe('May 15, 2027')
   })
 })
+
+describe('dueStatus', () => {
+  it('classifies relative to today', () => {
+    expect(dueStatus('2026-11-14', '2026-11-15')).toBe('overdue')
+    expect(dueStatus('2026-11-15', '2026-11-15')).toBe('today')
+    expect(dueStatus('2026-11-22', '2026-11-15')).toBe('soon')
+    expect(dueStatus('2026-11-23', '2026-11-15')).toBe('later')
+  })
+})
+
+describe('completion', () => {
+  it('counts from the rows, so done never exceeds total', () => {
+    const rows = [{ done: true }, { done: false }, { done: true }]
+    expect(completion(rows)).toEqual({ done: 2, total: 3 })
+    expect(completion([])).toEqual({ done: 0, total: 0 })
+  })
+})
