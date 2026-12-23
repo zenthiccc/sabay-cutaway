@@ -7,8 +7,10 @@ the same tick on another. All of it runs in the browser, Postgres included.**
 
 ![Scrolling ticks a to-do on Mika's phone, the phone comes apart into nine layers, and a light carries the save down through them until it shows on Theo's phone](docs/clip.webp)
 
-Sabay is a shared planner for two people: to-dos, reminders, a calendar, a weekly schedule and countdowns.
-This page takes it apart. The tick is a small light, and it leads from each moment to the next.
+Sabay is the public showcase of a private project of mine: a shared planner that two people use every day, with to-dos,
+reminders, a calendar, a weekly schedule and countdowns. That repository stays private, so this page takes the app apart
+instead, running its code under another name, with another look and made-up data. The tick is a small light, and it
+leads from each moment to the next.
 
 **Built with** React 19, TypeScript, Postgres (PGlite), TanStack Query, Zustand, Tailwind CSS and Vite.
 **Tested with** 111 unit tests in Vitest and 48 browser runs in Playwright, across Chromium, WebKit and an iPhone-sized screen.
