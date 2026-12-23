@@ -32,3 +32,28 @@ function release(key: StepKey) {
   waiting.get(key)?.()
   waiting.delete(key)
 }
+
+/** The week is no longer as it was made up: someone used a phone, or the map ticked something. */
+const used = () => { const { mika, theo } = useStore.getState().phones; return extra || !!mika?.touched() || !!theo?.touched() }
+
+function begin(): boolean {
+  const { phones: { mika, theo }, server } = useStore.getState()
+  if (!mika || !theo || !server) return false
+  state = 'running'
+  passed.clear()
+  useTrip.setState({ tapped: null, facts: {} })
+  openGate = addGate((step, event) => (event.person === 'mika' && HELD.includes(step) ? hold(step as StepKey) : undefined))
+  server.beforeRead = (req) => (req.as === 'theo' && req.table === 'todos' && passed.has('announce') ? hold('refetch') : undefined)
+  stopTrace = onTrace((e) => {
+    if (e.person === 'mika') useTrip.setState((s) => ({ facts: { ...s.facts, [e.step]: s.facts[e.step as StepKey] ?? e } }))
+  })
+  // There is always one to press, because a used week is put back first. It may take a moment to be on screen.
+  const press = () => {
+    if (state !== 'running') return
+    const tapped = mika.tickOne(componentNames)
+    if (tapped) useTrip.setState({ tapped })
+    else setTimeout(press, 100)
+  }
+  setTimeout(press, 140)
+  return true
+}
