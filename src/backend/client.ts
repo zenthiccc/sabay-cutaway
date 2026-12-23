@@ -63,3 +63,25 @@ class Channel {
     if (this.key) this.server?.track(this.key, null)
   }
 }
+
+export function createDemoClient(getServer: () => Promise<Server>, as: Person | 'service') {
+  const session = as === 'service' ? null : { user: { id: PEOPLE[as], email: `${as}@example.com` }, access_token: 'demo' }
+  return {
+    from: (table: string) => new Query(getServer, as, table),
+    channel: (_name: string, options?: { config?: { presence?: { key?: string } } }) =>
+      new Channel(getServer, options?.config?.presence?.key),
+    removeChannel: async (channel: Channel) => channel.close(),
+    auth: {
+      onAuthStateChange(callback: (event: string, session: unknown) => void) {
+        let live = true
+        void getServer().then(() => live && callback('INITIAL_SESSION', session))
+        return { data: { subscription: { unsubscribe: () => { live = false } } } }
+      },
+      getSession: async () => ({ data: { session } }),
+      // There is no login in the demo, so there is nothing to sign out of.
+      signOut: async () => ({ error: null }),
+      signInWithOAuth: async () => ({ error: null }),
+      signInWithPassword: async () => ({ error: null }),
+    },
+  }
+}
