@@ -57,3 +57,75 @@ export function mountLight(el: HTMLCanvasElement) {
   addEventListener('resize', fit)
   return () => { removeEventListener('resize', fit); canvas = pen = null }
 }
+
+/** Fixed places for the streaks that rush past in a fall. */
+const RUSH = Array.from({ length: 26 }, (_, i) => ({ x: ((i * 0.618) % 1) * 2 - 1, y: (i * 0.377) % 1, k: 0.5 + ((i * 0.271) % 1) }))
+
+function draw(t: number) {
+  raf = 0
+  if (!pen) return
+  const dt = last ? Math.min(50, t - last) : 16
+  last = t
+  let to = goal
+  if (flight) {
+    const k = Math.min(1, (t - flight.from) / flight.ms), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2
+    const at = flight.at(e)
+    now = { ...now, ...at, a: 1, r: 8, fall: 0, ring: 0, bad: flight.bad }
+    to = now
+    if (k === 1) { const { done } = flight; flight = null; done(); goal = { ...now, a: 0 } }
+  } else {
+    // Far away and dark, it simply starts where it is needed.
+    const far = now.a < 0.02
+    const near = 1 - Math.exp(-dt / 32)
+    const go = (a: number, b: number) => a + (b - a) * near
+    now = { x: far ? to.x : go(now.x, to.x), y: far ? to.y : go(now.y, to.y), a: go(now.a, to.a), r: go(now.r, to.r), fall: go(now.fall, to.fall), ring: to.ring, bad: to.bad }
+  }
+  const tail = trail.at(-1)
+  if (now.a > 0.05 && (!tail || Math.hypot(tail.x - now.x, tail.y - now.y) > 1.5)) trail.push({ x: now.x, y: now.y, t })
+  trail = trail.filter((p) => t - p.t < 240)
+
+  pen.clearRect(0, 0, w, h)
+  const rgb = now.bad ? '226 74 60' : '255 178 64'
+  if (now.fall > 0.02) {
+    drift += now.fall * dt * 0.0016
+    pen.lineCap = 'round'
+    for (const s of RUSH) {
+      const y = (((s.y - drift * s.k) % 1) + 1) % 1
+      pen.strokeStyle = `rgb(${rgb} / ${(now.fall * 0.34 * Math.sin(y * Math.PI) * s.k).toFixed(3)})`
+      pen.lineWidth = s.k
+      pen.beginPath(); pen.moveTo(now.x + s.x * w * 0.17, y * h); pen.lineTo(now.x + s.x * w * 0.17, y * h - 26 - now.fall * 130 * s.k); pen.stroke()
+    }
+  }
+  for (let i = 1; i < trail.length; i++) {
+    const a = trail[i - 1], b = trail[i], k = 1 - (t - b.t) / 240
+    if (Math.hypot(a.x - b.x, a.y - b.y) > h * 0.5) continue
+    // Short pieces, so the tail narrows and fades evenly however far it jumped.
+    const k0 = Math.max(0, 1 - (t - a.t) / 240), n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 7), run = i / (trail.length - 1), run0 = (i - 1) / (trail.length - 1)
+    pen.lineCap = 'butt'
+    for (let j = 0; j < n; j++) {
+      const f = j / n, g = (j + 1) / n, m = (k0 + (k - k0) * g) * (run0 + (run - run0) * g)
+      pen.strokeStyle = `rgb(${rgb} / ${(m * m * 0.7 * now.a).toFixed(3)})`
+      pen.lineWidth = Math.max(0.4, now.r * 1.7 * m)
+      pen.beginPath(); pen.moveTo(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f); pen.lineTo(a.x + (b.x - a.x) * g, a.y + (b.y - a.y) * g); pen.stroke()
+    }
+  }
+  if (now.a > 0.01) {
+    const size = now.r * 11, long = 1 + now.fall * 5.5, thin = 1 - now.fall * 0.45
+    pen.save()
+    pen.translate(now.x, now.y)
+    pen.globalAlpha = Math.min(1, now.a)
+    pen.scale(thin, long)
+    pen.drawImage(now.bad ? badGlow : glow, -size / 2, -size / 2, size, size)
+    const core = now.r * 2.5
+    pen.drawImage(now.bad ? badCore : hot, -core / 2, -core / 2, core, core)
+    pen.restore()
+  }
+  if (goal.ring > 0 && goal.ring < 1 && !flight) {
+    pen.strokeStyle = `rgb(${rgb} / ${((1 - goal.ring) * 0.85).toFixed(3)})`
+    pen.lineWidth = 3 * (1 - goal.ring) + 0.5
+    pen.beginPath(); pen.arc(goal.x, goal.y, 8 + goal.ring * 62, 0, 7); pen.stroke()
+  }
+  const moving = flight || trail.length || Math.abs(now.x - goal.x) + Math.abs(now.y - goal.y) > 0.4 || Math.abs(now.a - goal.a) > 0.01 || Math.abs(now.fall - goal.fall) > 0.01 || now.fall > 0.05
+  if (moving) raf = requestAnimationFrame(draw)
+  else last = 0
+}
