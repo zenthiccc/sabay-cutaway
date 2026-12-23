@@ -116,3 +116,63 @@ const todo = (title: string, fields: Partial<Todo>): Todo => ({
   ...stamps,
   ...fields,
 })
+
+describe('todosDueSoon', () => {
+  it('keeps open to-dos that are overdue or due within two weeks, soonest first', () => {
+    const due = todosDueSoon(
+      [
+        todo('Next week', { due_date: '2026-11-22' }),
+        todo('Overdue', { due_date: '2026-11-01' }),
+        todo('Last day', { due_date: '2026-11-29' }),
+        todo('Too far', { due_date: '2026-11-30' }),
+        todo('Done', { due_date: '2026-11-16', done: true }),
+        todo('Undated', {}),
+        todo('Theirs', { due_date: '2026-11-16', list_id: 'lb' }),
+      ],
+      lists,
+      'a',
+      '2026-11-15',
+    )
+    expect(due.map((item) => item.title)).toEqual(['Overdue', 'Next week', 'Last day'])
+  })
+})
+
+const reminder = (title: string, fields: Partial<Reminder>): Reminder => ({
+  id: id(),
+  owner_id: 'a',
+  title,
+  repeat: 'monthly',
+  anchor_date: '2026-11-09',
+  due_date: '2026-11-09',
+  amount: null,
+  currency: null,
+  notes: null,
+  url: null,
+  done_at: null,
+  last_due: null,
+  last_done_at: null,
+  ...stamps,
+  ...fields,
+})
+
+describe('remindersDueSoon', () => {
+  it('keeps overdue and upcoming reminders and one ticked today, in place', () => {
+    const tickedAt = new Date(2026, 10, 15, 12).toISOString()
+    const due = remindersDueSoon(
+      [
+        reminder('Upcoming', { due_date: '2026-11-20' }),
+        reminder('Overdue', { due_date: '2026-11-09' }),
+        reminder('Far', { due_date: '2026-12-25' }),
+        reminder('Ticked today', { due_date: '2026-12-09', last_due: '2026-11-09', last_done_at: tickedAt }),
+        reminder('Done once', { repeat: 'once', due_date: '2026-11-10', done_at: tickedAt }),
+        reminder('Theirs', { owner_id: 'b' }),
+        reminder('Undated', { anchor_date: null, due_date: null }),
+        reminder('Undated once', { repeat: 'once', anchor_date: null, due_date: null }),
+      ],
+      'a',
+      '2026-11-15',
+    )
+    // The one ticked today sits where it was before the tick (it was due on the 9th).
+    expect(due.map((item) => item.title)).toEqual(['Overdue', 'Ticked today', 'Upcoming'])
+  })
+})
