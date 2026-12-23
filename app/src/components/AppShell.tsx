@@ -263,3 +263,75 @@ function AccountMenu() {
     </details>
   )
 }
+
+export function AppShell() {
+  const { theme } = useView()
+  const { pathname } = useLocation()
+  useRealtimeSync()
+
+  return (
+    <div data-theme={theme} className="min-h-dvh">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 lg:gap-6 lg:px-8">
+          <Brand />
+
+          {/* Laptop: tabs in the top bar. Phones use the bottom bar below. */}
+          <nav aria-label="Main" className="hidden h-full items-stretch gap-1 lg:flex">
+            {NAV.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `relative flex items-center rounded-md px-3 text-sm font-medium transition-colors ${focusRing} ${
+                    isActive
+                      ? 'text-accent-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-3">
+            <ViewSwitcher />
+            <NotificationsMenu />
+            <div className="flex items-center">
+              <PartnerHere />
+              <AccountMenu />
+            </div>
+          </div>
+        </div>
+        <OfflineBanner />
+      </header>
+
+      {/* Re-keyed by route so each screen fades in. */}
+      <main key={pathname} className="fade-in mx-auto max-w-6xl px-4 pt-6 pb-28 lg:px-8 lg:pb-10">
+        <Outlet />
+      </main>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
+                isActive ? 'text-accent-ink' : 'text-slate-500'
+              }`
+            }
+          >
+            <Icon />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
