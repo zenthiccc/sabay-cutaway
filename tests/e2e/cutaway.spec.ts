@@ -55,3 +55,17 @@ test('jumping past the story presses nothing', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Every part is open' })).toBeInViewport()
   await count(mika(page), 1)
 })
+
+test('a failed save is taken back and said out loud', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await says(page, 'Now try to break it')
+  await page.getByRole('switch', { name: 'Make the next save fail' }).check()
+  await mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await expect(mika(page).getByText("Couldn't save that change")).toBeVisible()
+  await expect(page.getByText('The save failed, so Mika’s phone took the change back.')).toBeVisible()
+  await count(mika(page), 1)
+  await expect(page.getByRole('switch', { name: 'Make the next save fail' })).not.toBeChecked()
+  await theo(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await count(mika(page), 2)
+})
