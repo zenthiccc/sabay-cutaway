@@ -73,3 +73,46 @@ describe('agendaStatus', () => {
     expect(agendaStatus(item(1380, 60), 1430)).toBe('now')
   })
 })
+
+describe('routineNow', () => {
+  const routine = [
+    block({ kind: 'routine', title: 'Study', start_time: '09:00:00', end_time: '12:00:00' }),
+    block({ kind: 'routine', title: 'Lunch', start_time: '13:00:00', end_time: '14:00:00' }),
+  ]
+
+  it('names the block in progress and the ones still to come', () => {
+    const { current, upcoming } = routineNow(routine, 'a', 1, 600)
+    expect([current?.kind, current?.block?.title]).toEqual(['block', 'Study'])
+    expect(upcoming.map((segment) => segment.block?.title)).toEqual(['Lunch'])
+  })
+
+  it('reports free time between blocks, and nothing to come after the last block', () => {
+    expect(routineNow(routine, 'a', 1, 750).current?.kind).toBe('free')
+    expect(routineNow(routine, 'a', 1, 750).upcoming).toHaveLength(1)
+    expect(routineNow(routine, 'a', 1, 900).upcoming).toEqual([])
+  })
+
+  it('is empty for a day or a person with no routine', () => {
+    expect(routineNow(routine, 'a', 3, 600)).toEqual({ timeline: [], current: null, upcoming: [] })
+    expect(routineNow(routine, 'b', 1, 600)).toEqual({ timeline: [], current: null, upcoming: [] })
+  })
+})
+
+const lists: TodoList[] = [
+  { id: 'la', owner_id: 'a', name: 'A', sort_order: 0, created_at: stamps.created_at },
+  { id: 'lb', owner_id: 'b', name: 'B', sort_order: 0, created_at: stamps.created_at },
+]
+const todo = (title: string, fields: Partial<Todo>): Todo => ({
+  id: id(),
+  list_id: 'la',
+  title,
+  notes: null,
+  subject: null,
+  due_date: null,
+  done: false,
+  done_at: null,
+  links: [],
+  sort_order: 0,
+  ...stamps,
+  ...fields,
+})
