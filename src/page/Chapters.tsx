@@ -44,3 +44,58 @@ export function Statement() {
     </section>
   )
 }
+
+const PART = 'useRowMutations'
+const LINE = 27
+/** The source behind the instant tick, read one idea at a time. */
+export function Reading() {
+  const ref = useRef<HTMLElement>(null)
+  const source = useRef<HTMLDivElement>(null)
+  const words = useStore((s) => s.words)
+  const lines = useSource(partOf(PART), false)
+  const marks = useMemo(() => (lines ?? []).flatMap((l, i) => (l.note ? [{ i, note: l.note }] : [])), [lines])
+  const [now, setNow] = useState(-1)
+  const n = marks.length || 4
+  useScrub(ref, ({ p: whole, u, past, w, h, still, here }) => {
+    if (here) setRoom(1)
+    const el = ref.current!
+    // The first screen of this chapter is shared with the end of the one before.
+    const lead = 1 / (((n + 1.6) * 0.8 + 1) - 1)
+    const p = clamp((whole - lead) / (1 - lead))
+    el.style.setProperty('--e', (still ? 1 : clamp((u - 0.5) / 0.5)).toFixed(3))
+    el.style.setProperty('--seen', (still ? 1 : 1 - ease(past, 0.05, 0.6)).toFixed(3))
+    // An overview first, then a stop at each note.
+    const t = clamp(p * (n + 0.75) - 0.6, -0.6, n - 1)
+    const at = Math.floor(t + 0.3)
+    setNow(t < -0.3 ? -1 : Math.min(n - 1, at))
+    if (!marks.length || !source.current) return
+    const k = clamp(Math.floor(t), 0, n - 1), next = Math.min(n - 1, k + 1)
+    const line = t < 0 ? mix(marks[0].i, 8, ease(-t, 0.3, 0.6)) : mix(marks[k].i, marks[next].i, still ? 0 : ease(t - k, 0.45, 1))
+    const room = isSmall(w) ? h * 0.24 : h * 0.44
+    source.current.style.transform = `translateY(${(room - line * LINE).toFixed(1)}px)`
+    if (still || u < 0.12) return
+    // The light holds its place on the page while the code moves past it.
+    const box = source.current.parentElement!.getBoundingClientRect(), spot = { x: box.left + 2, y: box.top + room + LINE / 2 }
+    const moving = t < 0 ? 0 : Math.sin(clamp((t - k - 0.45) / 0.55) * Math.PI)
+    if (past === 0) left.reading = spot
+    if (past < 0.1) shine({ ...arc(left.statement, spot, 60, ease(u, 0.15, 0.95)), r: 5, fall: next > k ? moving * 0.45 : 0 })
+  })
+  const lit = (i: number) => now < 0 || (marks[now] && i >= marks[now].i - 1 && i <= marks[now].i + 2)
+  return (
+    <section ref={ref} className="reading" style={{ height: `calc(${(n + 1.6) * 80}svh + 100lvh)` }} aria-label="The code behind the instant tick">
+      <span id="code" className="anchor" style={{ top: '102svh' }} />
+      <div className="pin fade">
+        <div className="says">
+          <h2>{words === 'plain' ? 'The part that makes it feel instant' : 'Optimistic writes with rollback'}</h2>
+          <p className="lead" data-on={now < 0 || undefined}>{words === 'plain' ? 'Every change in the app goes through this one piece of code. It shows the change first, saves it second, and knows how to undo it.' : 'One hook handles insert, update and delete for every table the screens edit, so none of them can forget the rollback.'}</p>
+          {marks.map((m, i) => <p key={m.i} className="aside" data-on={now === i || undefined}>{m.note}</p>)}
+        </div>
+        <div className="window" role="region" aria-label={`Source of ${PART}`}>
+          <div ref={source} className="source" style={{ lineHeight: `${LINE}px` }}>
+            {lines?.map((l, i) => <div key={l.n} className="line" data-lit={lit(i) || undefined} data-mark={(now >= 0 && marks[now]?.i === i) || undefined}><span className="n" aria-hidden="true">{l.n}</span><code dangerouslySetInnerHTML={{ __html: l.html }} /></div>)}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
