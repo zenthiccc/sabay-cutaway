@@ -207,7 +207,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .window { height: 100%; overflow: clip; mask: linear-gradient(transparent 8%, #000 26%, #000 70%, transparent 94%); }
 .source { will-change: transform; font-size: 15px; }
 .line { display: flex; position: relative; white-space: pre; }
-.line .n { flex: none; width: 46px; padding-right: 18px; text-align: right; color: #5d7485; font: 13px/inherit 'JetBrains Mono Variable', monospace; line-height: inherit; }
+.line .n { flex: none; width: 46px; padding-right: 18px; text-align: right; color: #6e6e73; font: 13px/inherit 'JetBrains Mono Variable', monospace; line-height: inherit; }
 .source .line { opacity: .24; transition: opacity .35s; } .source .line[data-lit] { opacity: 1; }
 .source .line[data-mark]::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--light); }
 .line i { font-style: normal; }
