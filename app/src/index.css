@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, sans-serif;
+}
+
+/* Accent colours come from the person's theme, set with data-theme. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+}
+
+:root,
+[data-theme='sea'] {
+  --accent: #0e7c8c;
+  --accent-strong: #073b46;
+  --accent-soft: #dcf2f3;
+  --accent-ink: #0b5c69;
+}
+
+[data-theme='mango'] {
+  --accent: #c26a00;
+  --accent-strong: #4a2700;
+  --accent-soft: #ffeccb;
+  --accent-ink: #8a4a00;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
