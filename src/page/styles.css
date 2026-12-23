@@ -54,3 +54,36 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .sheet::before, .plate::before { content: ''; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-12px); background: #0a151c; }
 
 .slab[data-ghost]::before { display: none; }
+
+/* The phone, in points: 393 by 852 of screen inside a 432 by 891 body, 47 deep. */
+.device { position: absolute; inset: 0; transform-style: preserve-3d; }
+.device i { position: absolute; display: block; }
+.device .back { inset: 0; border-radius: 74px; transform: translateZ(-47px); background: #3d4043; box-shadow: 0 70px 90px -20px rgb(9 20 28 / .55), 0 20px 40px -10px rgb(9 20 28 / .3); }
+.device .wall-side { --c: hsl(208 5% var(--shade)); backface-visibility: hidden; background: linear-gradient(color-mix(in srgb, var(--c), #000 35%), var(--c) 9%, var(--c) 91%, color-mix(in srgb, var(--c), #fff 25%)); }
+.slab[data-flat] .wall-side { visibility: hidden; }
+.key { transform: translateZ(-22px); background: linear-gradient(90deg, #6d7175, #36393c); border-radius: 2px; }
+.mute, .up, .down { left: -3.5px; width: 6px; } .mute { top: 178px; height: 34px; } .up { top: 244px; height: 62px; } .down { top: 322px; height: 62px; }
+.power { right: -3.5px; width: 6px; top: 268px; height: 102px; background: linear-gradient(270deg, #6d7175, #36393c); }
+.body { position: absolute; inset: 0; border-radius: 74px; backface-visibility: hidden; outline: 1px solid transparent;
+  background: linear-gradient(90deg, #a4a8ac, #4a4e52 1.2%, #2f3235 3%, #2f3235 97%, #4a4e52 98.8%, #a4a8ac); }
+.body::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#b4b8bb, transparent 1.2%, transparent 98.8%, #85898d); mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.body::after { content: ''; position: absolute; inset: 4.5px; border-radius: 69.5px; background: #000; box-shadow: 0 0 0 1px #17191b, inset 0 0 2px 1px rgb(255 255 255 / .1); }
+.screen { position: absolute; z-index: 1; inset: 19.5px; border-radius: 55px; overflow: hidden; background: #fff; isolation: isolate; }
+@supports (corner-shape: superellipse(1.35)) {
+  .device .back, .body, .body::before, .body::after, .screen { corner-shape: superellipse(1.35); }
+  .device .back, .body { border-radius: 86px; } .body::after { border-radius: 81px; } .screen { border-radius: 65px; }
+}
+.app { position: absolute; inset: 59px 0 0; background: #f5f7f8; }
+.app iframe { display: block; border: 0; }
+.app p { height: 100%; display: grid; place-items: center; color: var(--ink-2); font-size: 15px; }
+.status { position: absolute; inset: 0 0 auto; height: 59px; display: flex; justify-content: space-between; padding: 21px 30px 0 52px; color: #0b1216; font-weight: 640; font-size: 17px; line-height: 20px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.status span { display: flex; align-items: center; gap: 6px; } .status svg { fill: currentColor; transition: opacity .3s; } .status svg[data-off] { opacity: .28; }
+.device[data-light] .status { color: #fff; }
+.device .island { left: 50%; top: 11.3px; width: 126px; height: 37.3px; margin-left: -63px; border-radius: 19px; background: #000; }
+.island::after { content: ''; position: absolute; right: 11px; top: 12.500px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #2c3f63, #10182a 45%, #05070b 72%); }
+.device .home { left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #0b1216; pointer-events: none; } .device[data-light] .home { background: #fff; }
+.plate { border-radius: 14px; background: var(--plate); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, #7f9bae calc(var(--stack) * 100%), var(--edge)), 0 50px 80px -30px rgb(0 0 0 / .6); }
+.sheet { border-radius: 74px; background: rgb(31 53 67 / .82); box-shadow: inset 0 0 0 1px var(--edge); }
+.sheet::before { display: none; }
+.beam { position: absolute; left: 67%; top: 0; bottom: 0; width: 2px; margin-left: -1px; opacity: var(--beam, 0); background: linear-gradient(transparent, var(--light) 18%, var(--light) 82%, transparent); box-shadow: 0 0 26px 3px rgb(255 184 77 / .38); }
+.stage[data-act=stack] .beam { left: 64%; }
