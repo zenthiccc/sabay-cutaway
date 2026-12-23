@@ -25,3 +25,41 @@ export class Query implements PromiseLike<ApiResult> {
     return this.getServer().then((server) => server.request(this.req)).then(ok, bad)
   }
 }
+
+type Handler = (payload: never) => void
+
+class Channel {
+  private stops: (() => void)[] = []
+  private changes: Handler[] = []
+  private syncs: Handler[] = []
+  private server: Server | null = null
+  private closed = false
+  private getServer: () => Promise<Server>
+  private key?: string
+  constructor(getServer: () => Promise<Server>, key?: string) {
+    this.getServer = getServer
+    this.key = key
+  }
+  on(kind: string, _filter: object, handler: Handler) {
+    if (kind === 'presence') this.syncs.push(handler)
+    else this.changes.push(handler)
+    return this
+  }
+  subscribe(callback?: (status: string) => void) {
+    void this.getServer().then((server) => {
+      if (this.closed) return
+      this.server = server
+      if (this.changes.length) this.stops.push(server.onChange((change) => this.changes.forEach((run) => run(change as never))))
+      if (this.syncs.length) this.stops.push(server.onPresence(() => this.syncs.forEach((run) => run(undefined as never))))
+      callback?.('SUBSCRIBED')
+    })
+    return this
+  }
+  async track(state: { active: boolean }) { if (this.key) this.server?.track(this.key, state) }
+  presenceState() { return this.server?.presenceState() ?? {} }
+  close() {
+    this.closed = true
+    this.stops.forEach((stop) => stop())
+    if (this.key) this.server?.track(this.key, null)
+  }
+}
