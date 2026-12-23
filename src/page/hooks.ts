@@ -31,3 +31,18 @@ export function useLog() {
   return useSyncExternalStore(server ? (run) => server.subscribeLog(run) : none, () => server?.log ?? EMPTY)
 }
 const EMPTY: never[] = []
+
+/** Runs a read against the database now, after every change to it, and when `again` changes. */
+export function useRowsOf<T>(sql: string, again: unknown = null): T[] | null {
+  const server = useStore((s) => s.server)
+  const [rows, setRows] = useState<T[] | null>(null)
+  useEffect(() => {
+    if (!server) return
+    let live = true
+    const read = () => void server.peek<T>(sql).then((r) => live && setRows(r))
+    read()
+    const stop = server.onChange(read)
+    return () => { live = false; stop() }
+  }, [server, sql, again])
+  return rows
+}
