@@ -49,3 +49,25 @@ people. Its name, colours, typeface, icon and data are changed here, and Mika, T
 - `Device.tsx` is the phone: a 393 by 852 point screen with the status bar, island and home indicator where an installed web
   app would have them, in a body with real sides.
 - The page never takes over scrolling. With reduced motion switched on it shows resting positions only.
+
+## Run it
+
+```
+npm install
+npx playwright install chromium-headless-shell webkit   # only for the browser tests
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests: the app's own, the in-browser backend, and checks that what the cutaway says matches the code |
+| `npm run build && npm run e2e` | Browser tests in Chromium, WebKit and an iPhone-sized screen |
+| `node scripts/shots.mjs OUT` | Screenshots along the page at five sizes, with `npm run preview -- --port 4199` running |
+| `node scripts/film.mjs OUT split,dive` | Twelve frames across a transition, to judge how it moves |
+| `node scripts/closeup.mjs OUT` | The phones up close at double resolution |
+| `node scripts/movie.mjs OUT` | The whole scroll as numbered frames, ready for a video |
+| `node scripts/smooth.mjs` | Scrolls the whole page in Chrome and reports how evenly frames arrive |
+| `node scripts/preview.mjs` | Redraws the link preview picture |
+| `npm run lint` | oxlint |
+
+The first visit downloads Postgres (about 16 MB before compression). After that it is cached.
