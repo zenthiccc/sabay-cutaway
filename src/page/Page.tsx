@@ -1,0 +1,23 @@
+import { useEffect, useRef } from 'react'
+import { Closing, Morning, Reading, Statement } from './Chapters'
+import { mountLight } from './light'
+import { Parts } from './Parts'
+import { scrollToId } from './scroll'
+import { Stage } from './Stage'
+import { FIRST_PART, partFromHash, patch, useStore } from './store'
+
+const PLACES = [['step-tap', 'The tick'], ['break', 'Break it'], ['code', 'The code'], ['parts', 'Every part']] as const
+
+function Bar() {
+  const words = useStore((s) => s.words)
+  const dark = useStore((s) => s.dark)
+  return (
+    <header className="bar" data-dark={dark || undefined}>
+      <button type="button" className="brand" onClick={() => scrollToId('story')}><img src="/sabay-icon.svg" alt="" width="26" height="26" />Sabay</button>
+      <nav aria-label="Chapters">{PLACES.map(([id, name]) => <button key={id} type="button" onClick={() => scrollToId(id)}>{name}</button>)}</nav>
+      <div className="words" role="group" aria-label="How to explain it">
+        {(['plain', 'technical'] as const).map((w) => <button key={w} type="button" aria-pressed={words === w} onClick={() => patch({ words: w })}>{w === 'plain' ? 'Plain words' : 'Technical'}</button>)}
+      </div>
+    </header>
+  )
+}
