@@ -26,17 +26,27 @@ function useClock() {
   return `${time.getHours() % 12 || 12}:${String(time.getMinutes()).padStart(2, '0')}`
 }
 
+/** The status bar of iOS 27.3 on this phone, in points, measured from its simulator. One drawing, so the parts cannot drift apart. */
 function StatusBar({ signal, clock }: { signal: boolean; clock: boolean }) {
   const time = useClock()
   return (
-    <div className="status" aria-hidden="true">
-      <span>{clock && time}</span>
-      <span>
-        <svg width="18" height="12" viewBox="0 0 18 12" data-off={!signal || undefined}>{[4, 6, 8.5, 12].map((h, i) => <rect key={h} x={i * 5} y={12 - h} width="3" height={h} rx="1" />)}</svg>
-        {signal && <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.500 2.400c2.300 0 4.400.900 6 2.400l1.100-1.200A10.400 10.400 0 0 0 8.500.700C5.800.700 3.300 1.800 1.400 3.600l1.100 1.200a8.700 8.700 0 0 1 6-2.400Zm0 3.700c1.300 0 2.500.500 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.900-.800 2.100-1.300 3.400-1.300Zm2.100 2.700a3.100 3.100 0 0 0-4.200 0l2.100 2.200 2.100-2.200Z" /></svg>}
-        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="17" height="9" rx="2.500" /><path d="M25 4.500v4c.800-.300 1.400-1.100 1.400-2s-.600-1.700-1.400-2Z" opacity=".5" /></svg>
-      </span>
-    </div>
+    <svg className="status" width="393" height="59" viewBox="0 0 393 59" aria-hidden="true">
+      {clock && <text x="71.7" y="35.33" textAnchor="middle">{time}</text>}
+      {/* Without a signal the bars are dots, Wi-Fi is gone and the rest closes up around the same middle. */}
+      <g className="bars-of-signal" transform={signal ? undefined : 'translate(12)'} opacity={signal ? 1 : 0.25}>
+        {[29, 27, 24.67, 22.33].map((top, i) => { const y = signal ? top : 32; return <rect key={top} x={281.67 + i * 5.33} y={y} width="3.33" height={35.33 - y} rx={signal ? 1.4 : 1.67} /> })}
+      </g>
+      {signal && (
+        <g className="wifi">
+          <path d="M308.75 26.55A12.2 12.2 0 0 1 324.25 26.55M311.95 29.95A7.6 7.6 0 0 1 321.05 29.95" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M316.5 35.67c-.35 0-.62-.13-.87-.38l-1.4-1.35c-.45-.45-.4-1.05.1-1.4.6-.43 1.35-.67 2.17-.67s1.57.24 2.17.67c.5.35.55.95.1 1.4l-1.4 1.35c-.25.25-.52.38-.87.38Z" />
+        </g>
+      )}
+      <g className="battery" transform={signal ? undefined : 'translate(-12.33)'}>
+        <rect x="332.67" y="23" width="25" height="13" rx="4.2" />
+        <path d="M358.33 27c1.2.3 2 1.3 2 2.5s-.8 2.2-2 2.5Z" />
+      </g>
+    </svg>
   )
 }
 

@@ -79,8 +79,8 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .app { position: absolute; inset: 59px 0 0; background: #f5f7f8; }
 .app iframe { display: block; border: 0; }
 .app p { height: 100%; display: grid; place-items: center; color: var(--ink-2); font-size: 15px; }
-.status { position: absolute; inset: 0 0 auto; height: 59px; display: flex; justify-content: space-between; padding: 21px 30px 0 52px; color: #0b1216; font-weight: 640; font-size: 17px; line-height: 20px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.status span { display: flex; align-items: center; gap: 6px; } .status svg { fill: currentColor; transition: opacity .3s; } .status svg[data-off] { opacity: .28; }
+.status { position: absolute; inset: 0 0 auto; display: block; color: #000; fill: currentColor; pointer-events: none; }
+.status text { font: 600 17px/1 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Mona Sans Variable', system-ui, sans-serif; }
 .device[data-light] .status { color: #fff; }
 .device .island { left: 50%; top: 11.3px; width: 126px; height: 37.3px; margin-left: -63px; border-radius: 19px; background: #000; }
 .island::after { content: ''; position: absolute; right: 11px; top: 12.5px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #2c3f63, #10182a 45%, #05070b 72%); }
