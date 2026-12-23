@@ -9,7 +9,7 @@ import { arc, bend, fly, middle, shine, type Point } from './light'
 import { PLATES, WHO } from './plates'
 import { screenSize } from './screen'
 import { clamp, ease, glide, mix, redraw, scrollToId, useScrub } from './scroll'
-import { openPart, patch, setRoom, useStore } from './store'
+import { openPart, patch, useStore } from './store'
 import { APP, headOn, isSmall, LAST, nodeAt, onFace, PHONE, plateSize, poseOf, restOf, sceneAt, sizeOf, stepAt, T, tall } from './timeline'
 import { reach, startOver, tickAgain, useTrip } from './trip'
 
@@ -202,14 +202,13 @@ export function Stage() {
   const plate = plateSize(size.w)
 
   const circle = useRef<Point | null>(null)
-  useScrub(root, ({ u: raw, p: done, w, h, still, here }) => {
+  useScrub(root, ({ u: raw, p: done, w, h, still }) => {
     const el = root.current!
     if (w !== size.w || h !== size.h) setSize(screenSize())
     const u = still ? restOf(raw) : raw
     const sc = sceneAt(u)
     if (sc.act === 'hero') circle.current = mika?.nextCircle() ?? circle.current
     patch({ act: sc.act, step: sc.step })
-    if (here) setRoom(sc.dark)
     reach(sc.step)
     el.style.setProperty('--dark', sc.dark.toFixed(3))
     el.style.setProperty('--beam', u < T.turn ? sc.dark.toFixed(3) : '0')
