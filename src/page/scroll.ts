@@ -61,3 +61,28 @@ function frame(now: number) {
 }
 const kick = () => { raf ||= requestAnimationFrame(frame) }
 const remeasure = () => { measure(); for (const s of subs) s.seen = false; kick() }
+
+let started = false
+function start() {
+  if (started) return
+  started = true
+  y = scrollY
+  addEventListener('scroll', kick, { passive: true })
+  addEventListener('resize', remeasure)
+  calm?.addEventListener('change', remeasure)
+  new ResizeObserver(remeasure).observe(document.body)
+}
+
+/** `pin` follows a tall section with a pinned stage. `enter` follows something coming into view. */
+export function useScrub(ref: RefObject<HTMLElement | null>, run: (r: Reading) => void, mode: Sub['mode'] = 'pin') {
+  const latest = useRef(run)
+  latest.current = run
+  useEffect(() => {
+    if (!ref.current) return
+    start()
+    const sub: Sub = { el: ref.current, run: (r) => latest.current(r), mode, top: 0, size: 0, seen: false }
+    subs.add(sub)
+    remeasure()
+    return () => void subs.delete(sub)
+  }, [ref, mode])
+}
