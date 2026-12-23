@@ -22,3 +22,19 @@ function Ring({ person }: { person: Person }) {
   const card = useBoxes(person, on).find((b) => b.name === 'ListCard')
   return on && pressed && card ? <div className="ring" style={{ left: card.x - 5, top: APP.y - 19.5 + card.y - 5, width: card.w + 10, height: 102 }} /> : null
 }
+
+function PhoneFrame({ person }: { person: Person }) {
+  const ready = useStore((s) => s.server !== null || s.failed !== null)
+  const usable = useStore((s) => s.act === 'turn')
+  const offline = useStore((s) => s.offline && person === 'mika')
+  return (
+    <Device signal={!offline}>
+      <div className="app" inert={!usable}>
+        {ready
+          ? <iframe title={`${WHO[person]}’s phone, running the app`} src={`/phone.html?as=${person}`} width={APP.w} height={APP.h} />
+          : <p role="status">Starting a database in this tab</p>}
+      </div>
+      <Ring person={person} />
+    </Device>
+  )
+}
