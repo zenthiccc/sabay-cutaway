@@ -17,4 +17,12 @@ describe('the story', () => {
       a.forEach((p, i) => { if (Math.max(p.o, b[i].o) > 0.02 && Math.min(p.o, b[i].o) > 0) expect(Math.hypot(p.x - b[i].x, p.y - b[i].y), `layer ${i} at ${u.toFixed(2)}, ${w}x${h}`).toBeLessThan(h * 0.09) })
     }
   })
+  it('turns the layer being talked about to face you, inside the screen', () => {
+    for (const [w, h] of SIZES) for (let k = 1; k <= LAST; k++) {
+      const p = poseOf(k, sceneAt(stepAt(k) + 0.2), w, h), size = sizeOf(k, w)
+      expect([p.rx, p.ry, p.rz, p.o]).toEqual([0, 0, 0, 1])
+      expect(p.x + (size.w * p.s) / 2).toBeLessThanOrEqual(w)
+      expect(p.y - (size.h * p.s) / 2).toBeGreaterThan(40)
+    }
+  })
 })
