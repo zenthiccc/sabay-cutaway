@@ -28,6 +28,6 @@ for (let i = 0; i < frames; i++) {
 }
 await browser.close()
 const shots = readdirSync(dir).sort().map((name) => join(dir, name))
-execFileSync('img2webp', ['-loop', '0', '-lossy', '-q', '65', '-m', '4', '-d', String(Math.round(1000 / fps)), ...shots, '-o', out], { stdio: 'ignore' })
+execFileSync('img2webp', ['-loop', '0', '-min_size', '-lossy', '-q', '80', '-m', '4', '-d', String(Math.round(1000 / fps)), ...shots, '-o', out], { stdio: 'ignore' })
 rmSync(dir, { recursive: true })
 console.log(frames, 'frames')
