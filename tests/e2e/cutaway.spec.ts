@@ -194,3 +194,11 @@ test('starting over drops a change that was waiting for a signal', async ({ page
   await expect(mika(page).getByText('You are offline')).toBeHidden()
   await stays(page, 1)
 })
+
+test('starting over waits for a save that is on its way', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await stays(page, 1)
+})
