@@ -66,3 +66,46 @@ export function useCache(person: Person): { rows: CacheRow[]; todos: Todo[] } {
   }, [phone])
   return cache
 }
+
+const Tick = ({ on }: { on: boolean }) => <svg className="tick" data-on={on || undefined} viewBox="0 0 20 20" role="img" aria-label={on ? 'done' : 'not done'}><circle cx="10" cy="10" r="8.500" /><path pathLength="1" d="m6.200 10.300 2.600 2.600 5-5.300" /></svg>
+
+/** Rows around the one being followed, so it is always in view. */
+function around<T extends { title: string }>(rows: T[], title: string | null, n: number): T[] {
+  const i = Math.max(0, rows.findIndex((r) => r.title === title))
+  const from = Math.max(0, Math.min(i - 1, rows.length - n))
+  return rows.slice(from, from + n)
+}
+
+export function Memory({ person }: { person: Person }) {
+  const words = useWords()
+  const title = useTitle()
+  const { rows, todos } = useCache(person)
+  const state = rows.find((r) => r.table === 'todos')
+  const mine = person === 'mika'
+  const kept = mine ? todos.find((t) => t.title === title) : undefined
+  return (
+    <div className="plate-in split">
+      <div>
+        <h3>{words === 'plain' ? 'To-dos on this phone' : "getQueryData(['todos'])"}</h3>
+        <ul className="rows">{around(todos, title, 6).map((t) => <li key={t.id} data-lit={t.title === title || undefined} data-mark={t.title === title && person === 'mika' ? 'middle' : undefined}><Tick on={t.done} />{t.title}</li>)}</ul>
+      </div>
+      <div>
+        {mine ? (
+          <>
+            <h3>{words === 'plain' ? 'Kept in case it fails' : 'context.previous'}</h3>
+            {kept ? <ul className="rows ghost"><li><Tick on={false} />{kept.title}</li></ul> : <p className="quiet">{words === 'plain' ? 'Nothing to keep yet.' : 'undefined'}</p>}
+          </>
+        ) : (
+          <>
+            <h3>{words === 'plain' ? 'Is it up to date?' : 'Query state'}</h3>
+            <ul className="states">{rows.slice(0, 6).map((r) => {
+              const old = r.busy || r.stale
+              return <li key={r.table} data-lit={(r.table === 'todos' && old) || undefined} data-mark={r.table === 'todos' ? 'before' : undefined}><span>{words === 'plain' ? (TABLE_WORDS[r.table] ?? r.table) : r.table}</span><em>{old ? (words === 'plain' ? 'Asking again' : 'fetching') : words === 'plain' ? 'Yes' : 'fresh'}</em></li>
+            })}</ul>
+          </>
+        )}
+        {mine && <p className="quiet">{words === 'plain' ? `${rows.length} kinds of items are already on the phone, so this screen opens at once.` : `${rows.length} queries cached, status ${state?.busy ? 'fetching' : 'idle'}.`}</p>}
+      </div>
+    </div>
+  )
+}
