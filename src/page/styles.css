@@ -264,3 +264,9 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .pane .line { width: max-content; min-width: 100%; flex-wrap: wrap; } .pane .line[data-mark] { background: rgb(255 184 77 / .08); }
 .pane .line button { text-decoration: underline; text-decoration-color: #5d7485; text-underline-offset: 3px; color: inherit; } .pane .line button:hover { text-decoration-color: var(--light); }
 .note { flex-basis: 100%; position: sticky; left: 0; margin: 2px 0 10px 46px; max-width: 60ch; white-space: normal; font: 500 15px/1.45 'Mona Sans Variable', sans-serif; color: var(--light); }
+
+/* Closing */
+.closing { padding: 110px var(--side) 80px; }
+.closing table { width: 100%; border-collapse: collapse; margin: 38px 0 44px; }
+.closing th { text-align: left; font-weight: 600; padding-bottom: 12px; width: 50%; } .closing td { vertical-align: top; padding: 18px 5vw 18px 0; border-top: 1px solid var(--rule); color: var(--ink-2); } .closing td:first-child { color: var(--ink); }
+.closing p { max-width: 44em; color: var(--ink-2); } .closing .by { margin-top: 34px; color: var(--ink); font-weight: 550; font-size: 1.2rem; } .closing a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--light); text-decoration-thickness: 2px; }
