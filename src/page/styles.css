@@ -87,3 +87,17 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .sheet::before { display: none; }
 .beam { position: absolute; left: 67%; top: 0; bottom: 0; width: 2px; margin-left: -1px; opacity: var(--beam, 0); background: linear-gradient(transparent, var(--light) 18%, var(--light) 82%, transparent); box-shadow: 0 0 26px 3px rgb(255 184 77 / .38); }
 .stage[data-act=stack] .beam { left: 64%; }
+
+.caption { position: absolute; left: var(--side); top: 50svh; width: min(33vw, 520px); transform: translateY(-50%); color: var(--fg); --e: 0; --x: 0; isolation: isolate; }
+/* A heading rises from behind a line, and what follows comes after it. Leaving, they go the way the layers go: up. */
+.caption > *, .reading .says h2, .before > *, .after > * { --n: 0; --t: clamp(0, (var(--e) - var(--n) * .16) * 1.72, 1); opacity: calc(var(--t) * (1 - var(--x))); transform: translateY(calc((1 - var(--t)) * 38px - var(--x) * (46px - var(--n) * 9px))); }
+.caption > :nth-child(2), .before > :nth-child(2), .after > :nth-child(2) { --n: 1; } .caption > :nth-child(3) { --n: 2; } .caption > :nth-child(n+4) { --n: 2.6; }
+.caption > :is(h1, h2), .before > h2, .after > h2 { transform: translateY(calc((1 - var(--t)) * 100% - var(--x) * 40px)); clip-path: inset(-20% -8% calc((1 - var(--t)) * 120% - 20%) -8%); }
+.caption > p { margin-top: 20px; color: var(--fg-2); font-size: clamp(1rem, 1.25vw, 1.22rem); }
+.caption[data-name=hero] { width: min(38vw, 640px); }
+.caption .cue { color: var(--fg); font-weight: 550; display: flex; align-items: center; gap: 12px; margin-top: 34px; }
+.caption .cue i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 45%, transparent); }
+.caption > .layer { margin: 0 0 12px; font-size: 1rem; font-weight: 550; color: color-mix(in oklab, var(--light) calc(var(--dark) * 100%), var(--light-ink)); }
+.wide { white-space: nowrap; font-size: clamp(2.4rem, 4.6vw, 4.6rem); font-stretch: calc(75% + 50% * var(--stack)); }
+.tag { position: absolute; left: 0; top: -11px; font-size: 14px; line-height: 22px; font-weight: 500; white-space: nowrap; color: var(--pale); opacity: 0; pointer-events: none; }
+.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--light); text-decoration-thickness: 2px; color: var(--ink); font-weight: 550; }
