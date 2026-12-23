@@ -86,3 +86,9 @@ export function useScrub(ref: RefObject<HTMLElement | null>, run: (r: Reading) =
     return () => void subs.delete(sub)
   }, [ref, mode])
 }
+/** Draw again without a scroll, after something the drawing depends on has changed. */
+export const redraw = remeasure
+
+export function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: calm?.matches ? 'auto' : 'smooth', block: 'start' })
+}
