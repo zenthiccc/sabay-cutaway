@@ -55,3 +55,30 @@ function alongRoute(cables: SVGPathElement[], t: number): Point {
   const p = cables[i].getPointAtLength(cables[i].getTotalLength() * (f - i))
   return { x: p.x, y: p.y }
 }
+
+/** While the visitor is in charge, a save is slowed just enough for the light to fly with it. */
+function useFlights(act: string) {
+  useEffect(() => {
+    if (act !== 'turn' && act !== 'system') return
+    let from: Point = { x: 0, y: 0 }, top = from
+    return addGate(async (step, e) => {
+      if (e.person !== 'mika' && e.person !== 'theo') return
+      const phones = useStore.getState().phones, other = e.person === 'mika' ? 'theo' : 'mika'
+      if (act === 'system') {
+        const back = e.person === 'theo'
+        if (step === 'request') await fly(back ? route([1, 0.5]) : route([0, 0.5]), 620)
+        if (step === 'announce') await fly(back ? route([0.5, 0]) : route([0.5, 1]), 620)
+        return
+      }
+      const press = phones[e.person]?.lastPress() ?? { x: 196, y: 400 }
+      if (step === 'request') {
+        from = onPhone(e.person, press)
+        const end = onPhone(other, press)
+        top = { x: isSmall(innerWidth) ? innerWidth * 0.5 : (from.x + end.x) / 2, y: 84 }
+        await fly(bend(from, top, 40), 460)
+      }
+      if (step === 'refused') await fly(bend(top, from, 40), 460, true)
+      if (step === 'announce') await fly(bend(top, onPhone(other, press), 40), 460)
+    })
+  }, [act])
+}
