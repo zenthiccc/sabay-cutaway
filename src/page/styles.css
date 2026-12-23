@@ -174,7 +174,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .news { margin-top: 20px; min-height: 142px; font-size: 15px; color: var(--pale-2); }
 .news li { display: flex; gap: 11px; align-items: baseline; padding: 3px 0; animation: said .25s ease-out; }
 .news li:first-child { color: var(--pale); }
-.news i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #93a2ad; } .news i[data-who=mika] { background: #c47a0a; } .news i[data-who=theo] { background: #2b6a8a; }
+.news i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #6e6e73; } .news i[data-who=mika] { background: var(--light); } .news i[data-who=theo] { background: #6cb4d9; }
 @keyframes said { from { opacity: 0; transform: translateY(-6px) } }
 
 /* The whole system */
