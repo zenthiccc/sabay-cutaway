@@ -38,4 +38,7 @@ describe('the sides of the phones', () => {
   it('are out of sight only when a phone is met head-on', () => {
     for (const [w, h] of SIZES.filter(([w]) => w >= 860)) expect([seen(LAST, stepAt(LAST) + 0.2, w, h), seen(0, T.end, w, h), seen(LAST, T.end, w, h)], `${w}x${h}`).toEqual([false, true, true])
   })
+  it('uses the perspective of the stylesheet', () => {
+    expect(readFileSync('src/page/styles.css', 'utf8')).toContain(`perspective-origin: ${EYE.x * 100}% ${EYE.y * 100}%`)
+  })
 })
