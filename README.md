@@ -5,7 +5,9 @@
 **An interactive page that follows one database write through a real React and Postgres app, from a tick on one phone to
 the same tick on another. All of it runs in the browser, Postgres included.**
 
-![Scrolling ticks a to-do on Mika's phone, the phone comes apart into nine layers, and a light carries the save down through them until it shows on Theo's phone](docs/clip.webp)
+**[Open the live page](https://sabay-cutaway.vercel.app)**
+
+[![Scrolling ticks a to-do on Mika's phone, the phone comes apart into nine layers, and a light carries the save down through them until it shows on Theo's phone](docs/clip.webp)](https://sabay-cutaway.vercel.app)
 
 Sabay is the public showcase of a private project of mine: a shared planner that two people use every day, with to-dos,
 reminders, a calendar, a weekly schedule and countdowns. That repository stays private, so this page takes the app apart
