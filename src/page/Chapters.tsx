@@ -55,8 +55,7 @@ export function Reading() {
   const marks = useMemo(() => (lines ?? []).flatMap((l, i) => (l.note ? [{ i, note: l.note }] : [])), [lines])
   const [now, setNow] = useState(-1)
   const n = marks.length || 4
-  useScrub(ref, ({ p: whole, u, past, w, h, still, here }) => {
-    if (here) setRoom(1)
+  useScrub(ref, ({ p: whole, u, past, w, h, still }) => {
     const el = ref.current!
     // The first screen of this chapter is shared with the end of the one before.
     const lead = 1 / (((n + 1.6) * 0.8 + 1) - 1)
