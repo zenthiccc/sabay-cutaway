@@ -41,3 +41,14 @@ describe('sortOpen', () => {
     expect(ids(sorted)).toEqual(['new', 'old'])
   })
 })
+
+describe('sortDone', () => {
+  it('puts the most recently completed first, then the latest due date', () => {
+    const sorted = sortDone([
+      todo('imported-early', { done: true, due_date: '2026-07-13' }),
+      todo('imported-late', { done: true, due_date: '2026-10-21' }),
+      todo('just-done', { done: true, done_at: '2026-11-15T09:00:00Z' }),
+    ])
+    expect(ids(sorted)).toEqual(['just-done', 'imported-late', 'imported-early'])
+  })
+})
