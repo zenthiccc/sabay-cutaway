@@ -150,3 +150,216 @@ function Outline({
     </div>
   )
 }
+
+function Timetable({
+  blocks,
+  day,
+  today,
+  onEdit,
+  onCreate,
+  preview,
+}: {
+  blocks: ScheduleBlock[]
+  day: number
+  today: number
+  onEdit: (block: ScheduleBlock) => void
+  onCreate: (block: NewBlock) => void
+  /** The block being added in the overlay, drawn until it is saved or dropped. */
+  preview: NewBlock | null
+}) {
+  // An ordinary day, stretched in whole hours to cover every block and the one
+  // being added, so all days share one time column. The grid never shrinks to
+  // just the blocks: there is always empty time to click or drag on.
+  const adding =
+    preview?.start && preview.end && minutesOf(preview.end) > minutesOf(preview.start)
+      ? { start: minutesOf(preview.start), end: minutesOf(preview.end) }
+      : null
+  const first =
+    Math.floor(
+      Math.min(GRID_START, adding?.start ?? GRID_START, ...blocks.map((block) => minutesOf(block.start_time))) / 60,
+    ) * 60
+  const last =
+    Math.ceil(Math.max(GRID_END, adding?.end ?? GRID_END, ...blocks.map(timetableEnd)) / 60) * 60
+  const slots = (last - first) / SLOT_MINUTES
+
+  // The block being dragged out with the mouse, as two minutes on one day.
+  const [draft, setDraft] = useState<{ weekday: number; anchor: number; current: number } | null>(null)
+  // Set when the mouse made a block, so the click that follows does not make another.
+  const madeByMouse = useRef(false)
+
+  const minuteAt = (clientY: number, column: HTMLElement, step: number) => {
+    const raw = first + (clientY - column.getBoundingClientRect().top) / PX_PER_MINUTE
+    return Math.min(last - step, Math.max(first, Math.floor(raw / step) * step))
+  }
+
+  function startDrag(event: ReactPointerEvent<HTMLDivElement>, weekday: number) {
+    // Only the mouse drags; a finger needs to scroll, so touch uses a tap instead.
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target !== event.currentTarget) return
+    // Stops the drag from selecting text on the way down the column.
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const minute = minuteAt(event.clientY, event.currentTarget, SNAP_MINUTES)
+    setDraft({ weekday, anchor: minute, current: minute })
+  }
+
+  function finishDrag() {
+    if (!draft) return
+    // A click with no drag makes the shortest block, the quarter hour clicked.
+    const start = Math.min(draft.anchor, draft.current)
+    const end = Math.max(draft.anchor, draft.current) + SNAP_MINUTES
+    madeByMouse.current = true
+    setDraft(null)
+    onCreate({ day: draft.weekday, start: hmOf(start), end: hmOf(Math.min(end, DAY_MINUTES)) })
+  }
+
+  // The grid's height eases when it grows or shrinks at the bottom, which is
+  // what a block being added past the last hour does. Each column clips to its
+  // own height, so that block is never drawn outside the grid on the way. A
+  // change of the first hour moves every block, so it redraws at once instead
+  // (the key).
+  const growth = 'overflow-y-clip [overflow-clip-margin:4px] transition-[height] duration-200 ease-out'
+
+  return (
+    <div
+      key={first}
+      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-1.5 lg:grid-cols-[auto_repeat(7,minmax(0,1fr))]"
+    >
+      <p className="mb-2 hidden py-1.5 text-center text-sm font-medium text-slate-500 lg:block">
+        Time
+      </p>
+      {WEEK_ORDER.map((weekday) => (
+        <h3
+          key={weekday}
+          className={`mb-2 hidden rounded-lg py-1.5 text-center text-sm font-medium lg:block ${
+            weekday === today ? 'bg-accent-soft text-accent-ink' : 'text-slate-500'
+          }`}
+        >
+          {WEEKDAYS[weekday].slice(0, 3)}
+        </h3>
+      ))}
+
+      <div
+        aria-hidden="true"
+        style={{ height: slots * SLOT_PX, backgroundImage: STRIPES }}
+        className={growth}
+      >
+        {Array.from({ length: slots }, (_, slot) => {
+          const start = first + slot * SLOT_MINUTES
+          return (
+            <p
+              key={slot}
+              style={{ height: SLOT_PX }}
+              className="flex items-center justify-end px-2 text-[11px] whitespace-nowrap text-slate-500 tabular-nums"
+            >
+              {formatTimeRange(hmOf(start), hmOf(start + SLOT_MINUTES))}
+            </p>
+          )
+        })}
+      </div>
+
+      {WEEK_ORDER.map((weekday) => {
+        const dragging = draft?.weekday === weekday ? draft : null
+        const dragStart = dragging ? Math.min(dragging.anchor, dragging.current) : 0
+        const dragEnd = dragging ? Math.max(dragging.anchor, dragging.current) + SNAP_MINUTES : 0
+        // The block in the overlay, once it has a start and a later end.
+        const pending =
+          preview?.day === weekday && preview.start && preview.end
+            ? { start: minutesOf(preview.start), end: minutesOf(preview.end) }
+            : null
+        return (
+          <div
+            key={weekday}
+            role="group"
+            aria-label={WEEKDAYS[weekday]}
+            style={{ height: slots * SLOT_PX, backgroundImage: STRIPES }}
+            className={`relative cursor-cell select-none ${growth} ${weekday === day ? '' : 'hidden lg:block'}`}
+            onPointerDown={(event) => startDrag(event, weekday)}
+            onPointerMove={(event) => {
+              if (dragging) {
+                setDraft({ ...dragging, current: minuteAt(event.clientY, event.currentTarget, SNAP_MINUTES) })
+              }
+            }}
+            onPointerUp={finishDrag}
+            onPointerCancel={() => setDraft(null)}
+            onClick={(event) => {
+              if (event.target !== event.currentTarget) return
+              if (madeByMouse.current) {
+                madeByMouse.current = false
+                return
+              }
+              // A tap on a phone: an hour from the half hour that was tapped.
+              const start = minuteAt(event.clientY, event.currentTarget, SLOT_MINUTES)
+              onCreate({ day: weekday, start: hmOf(start), end: hmOf(start + TAP_MINUTES) })
+            }}
+          >
+            {blocks
+              .filter((block) => block.day_of_week === weekday)
+              .map((block) => {
+                const start = minutesOf(block.start_time)
+                const height = Math.max(
+                  SNAP_MINUTES * PX_PER_MINUTE - 2,
+                  (timetableEnd(block) - start) * PX_PER_MINUTE - 2,
+                )
+                // A quarter-hour block is one thin line: smaller type, no
+                // padding above or below, so its name still fits inside.
+                const thin = height < ONE_LINE_PX
+                return (
+                  <button
+                    key={block.id}
+                    type="button"
+                    onClick={() => onEdit(block)}
+                    aria-label={`${block.title}, ${WEEKDAYS[weekday]} ${rangeOf(block)}`}
+                    title={`${block.title}, ${rangeOf(block)}`}
+                    style={{ top: (start - first) * PX_PER_MINUTE + 1, height }}
+                    className={`absolute inset-x-0.5 flex cursor-pointer flex-col overflow-hidden px-1.5 text-left hover:brightness-95 ${focusRing} ${
+                      thin ? 'justify-center rounded-sm' : 'justify-start rounded-md py-1'
+                    } ${KIND_STYLE[block.kind === 'routine' ? 'other' : block.kind]}`}
+                  >
+                    <span
+                      className={`flex items-baseline gap-1 font-semibold ${
+                        thin ? 'text-[11px] leading-none' : 'text-xs leading-tight'
+                      }`}
+                    >
+                      <span className="truncate">{block.title}</span>
+                      {block.location && (
+                        <span className="ml-auto shrink-0 font-normal opacity-80">{block.location}</span>
+                      )}
+                    </span>
+                    {height >= 44 && (
+                      <span className="block truncate text-[11px] leading-tight opacity-80">
+                        {rangeOf(block)}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+
+            {pending && pending.end > pending.start && (
+              <Outline start={pending.start} end={pending.end} first={first} dashed>
+                {(thin) =>
+                  thin ? (
+                    formatTimeRange(hmOf(pending.start), hmOf(pending.end))
+                  ) : (
+                    <>
+                      New block
+                      <span className="block font-normal">
+                        {formatTimeRange(hmOf(pending.start), hmOf(pending.end))}
+                      </span>
+                    </>
+                  )
+                }
+              </Outline>
+            )}
+
+            {dragging && (
+              // Follows the pointer exactly, so it must not ease into place.
+              <Outline start={dragStart} end={dragEnd} first={first} follows>
+                {() => formatTimeRange(hmOf(dragStart), hmOf(dragEnd))}
+              </Outline>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
