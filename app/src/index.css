@@ -162,3 +162,27 @@ dialog.overlay[open]::backdrop {
     background-color: rgb(15 23 42 / 0);
   }
 }
+
+/* Date and time fields on an iPhone. Safari draws them as its own centred pill
+   with a minimum width of its own, so they ignore the width they are given and
+   stick out past the overlay's edge. Without that look they take the width,
+   but an empty one would collapse, so it keeps the height of the other fields.
+   Only for iPhone and iPad (the -webkit-touch-callout test), and in the base
+   layer so utilities still win. */
+@supports (-webkit-touch-callout: none) {
+  @layer base {
+    input[type='date'],
+    input[type='time'] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-width: 0;
+      min-height: 2.625rem;
+    }
+
+    input[type='date']::-webkit-date-and-time-value,
+    input[type='time']::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
+}
