@@ -58,4 +58,7 @@ describe('the in-browser database', () => {
     expect(message.title).toBe('4 things today')
     expect(message.body).toContain('10:00 AM Coffee with Ana')
   })
+  it('refuses names that are not plain identifiers', () => {
+    expect(() => toSql({ as: 'mika', method: 'GET', table: 'todos; drop table x' })).toThrow()
+  })
 })
