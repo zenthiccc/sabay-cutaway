@@ -80,3 +80,61 @@ describe('occurrencesBetween', () => {
     expect(occurrencesBetween('2026-07-18', 'yearly', '2026-11-01', '2026-11-30')).toEqual([])
   })
 })
+
+describe('tickOff and undoTick', () => {
+  const now = '2026-11-15T04:00:00Z'
+
+  it('moves an overdue repeating reminder to its next occurrence after today', () => {
+    const overdue = reminder({ due_date: '2026-11-09' })
+    expect(tickOff(overdue, '2026-11-15', now)).toEqual({
+      due_date: '2026-12-09',
+      last_due: '2026-11-09',
+      last_done_at: now,
+    })
+  })
+
+  it('catches up a reminder that missed several occurrences', () => {
+    const stale = reminder({ anchor_date: '2026-08-09', due_date: '2026-09-09' })
+    expect(tickOff(stale, '2026-11-15', now).due_date).toBe('2026-12-09')
+  })
+
+  it('moves a reminder ticked early past the occurrence it was ticked for', () => {
+    const early = reminder({ due_date: '2026-11-20', anchor_date: '2026-11-20' })
+    expect(tickOff(early, '2026-11-15', now).due_date).toBe('2026-12-20')
+  })
+
+  it('undoes a tick exactly', () => {
+    const before = reminder({ due_date: '2026-11-09' })
+    const ticked = { ...before, ...tickOff(before, '2026-11-15', now) }
+    expect({ ...ticked, ...undoTick(ticked) }).toEqual(before)
+  })
+
+  it('marks a one-time reminder done and back', () => {
+    const once = reminder({ repeat: 'once' })
+    expect(tickOff(once, '2026-11-15', now)).toEqual({ done_at: now })
+    expect(undoTick({ ...once, done_at: now })).toEqual({ done_at: null })
+  })
+
+  it('marks a one-time reminder with no date done and back', () => {
+    const once = reminder({ repeat: 'once', anchor_date: null, due_date: null })
+    expect(tickOff(once, '2026-11-15', now)).toEqual({ done_at: now })
+    expect(undoTick({ ...once, done_at: now })).toEqual({ done_at: null })
+  })
+
+  it('starts a repeating reminder with no date on the day it is first ticked', () => {
+    const undated = reminder({ anchor_date: null, due_date: null })
+    expect(tickOff(undated, '2026-11-15', now)).toEqual({
+      anchor_date: '2026-11-15',
+      due_date: '2026-12-15',
+      last_due: null,
+      last_done_at: now,
+    })
+  })
+
+  it('undoes the first tick of a reminder with no date back to no date', () => {
+    const before = reminder({ repeat: 'weekly', anchor_date: null, due_date: null })
+    const ticked = { ...before, ...tickOff(before, '2026-11-15', now) }
+    expect(ticked.due_date).toBe('2026-11-22')
+    expect({ ...ticked, ...undoTick(ticked) }).toEqual(before)
+  })
+})
