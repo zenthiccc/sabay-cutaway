@@ -90,3 +90,80 @@ const countdowns: Countdown[] = [
 const november = { from: '2026-11-01', to: '2026-11-30' }
 const none = { events: [], reminders: [], todos: [], lists, countdowns: [] }
 const titles = (items: { title: string }[] | undefined) => items?.map((item) => item.title)
+
+describe('buildDayItems', () => {
+  it('puts each kind of thing on its date', () => {
+    const days = buildDayItems({
+      ...november,
+      ownerIds: ['a'],
+      events: [event('Dinner', '2026-11-24', { start_time: '19:00:00', end_time: '21:00:00' })],
+      reminders: [reminder('Bill', { amount: 355, currency: 'PHP' })],
+      todos: [todo('Essay', 'list-a', '2026-11-24')],
+      lists,
+      countdowns,
+    })
+    expect(
+      days.get('2026-11-24')?.map((item) => [item.kind, item.title, item.detail, item.time]),
+    ).toEqual([
+      ['event', 'Dinner', '7:00–9:00 PM', '7 PM'],
+      ['todo', 'Essay', null, null],
+      ['countdown', 'Trip', null, null],
+    ])
+    expect(days.get('2026-11-09')?.map((item) => [item.kind, item.detail])).toEqual([
+      ['reminder', '₱355'],
+    ])
+  })
+
+  it('shows every pending occurrence of a repeating reminder, not the ones before it', () => {
+    const weekly = reminder('Weekly', {
+      repeat: 'weekly',
+      anchor_date: '2026-11-02',
+      due_date: '2026-11-16',
+      last_due: '2026-11-09',
+      last_done_at: '2026-11-15T04:00:00Z',
+    })
+    const days = buildDayItems({ ...november, ...none, ownerIds: ['a'], reminders: [weekly] })
+    const dated = [...days].map(([date, items]) => [date, items[0].done])
+    expect(dated).toEqual([
+      ['2026-11-09', true],
+      ['2026-11-16', false],
+      ['2026-11-23', false],
+      ['2026-11-30', false],
+    ])
+  })
+
+  it('shows a one-time reminder on its date, done or not', () => {
+    const once = reminder('Once', { repeat: 'once', due_date: '2026-11-05', done_at: '2026-11-04T00:00:00Z' })
+    const days = buildDayItems({ ...november, ...none, ownerIds: ['a'], reminders: [once] })
+    expect(days.get('2026-11-05')?.[0].done).toBe(true)
+  })
+
+  it('leaves out other people, other months, undated to-dos and undated reminders', () => {
+    const days = buildDayItems({
+      ...november,
+      ...none,
+      ownerIds: ['a'],
+      events: [event('Theirs', '2026-11-10', { owner_id: 'b' }), event('December', '2026-12-01')],
+      reminders: [
+        reminder('Undated', { anchor_date: null, due_date: null }),
+        reminder('Undated once', { repeat: 'once', anchor_date: null, due_date: null }),
+      ],
+      todos: [todo('Theirs', 'list-b', '2026-11-10'), todo('Undated', 'list-a', null)],
+    })
+    expect(days.size).toBe(0)
+  })
+
+  it('orders events all-day first, then by start time', () => {
+    const days = buildDayItems({
+      ...november,
+      ...none,
+      ownerIds: ['a'],
+      events: [
+        event('Late', '2026-11-10', { start_time: '20:00:00' }),
+        event('Early', '2026-11-10', { start_time: '08:00:00' }),
+        event('All day', '2026-11-10'),
+      ],
+    })
+    expect(titles(days.get('2026-11-10'))).toEqual(['All day', 'Early', 'Late'])
+  })
+})
