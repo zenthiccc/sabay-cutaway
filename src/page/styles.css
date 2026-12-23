@@ -10,6 +10,7 @@
   font-size: 17px; line-height: 1.5; color: var(--pale); background: var(--deep);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
+:root[data-light] { background: var(--paper); }
 * { box-sizing: border-box; margin: 0; }
 body { overflow-x: clip; }
 h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }

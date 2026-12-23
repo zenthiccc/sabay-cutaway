@@ -11,6 +11,11 @@ const PLACES = [['step-tap', 'The tick'], ['break', 'Break it'], ['code', 'The c
 function Bar() {
   const words = useStore((s) => s.words)
   const dark = useStore((s) => s.dark)
+  // A phone's browser colours its own edges, and what shows past the ends of the page, to match these.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-light', !dark)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#f5f5f7')
+  }, [dark])
   return (
     <header className="bar" data-dark={dark || undefined}>
       <button type="button" className="brand" onClick={() => scrollToId('story')}><img src="/sabay-icon.svg" alt="" width="26" height="26" />Sabay</button>
