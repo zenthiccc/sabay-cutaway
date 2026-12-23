@@ -48,3 +48,40 @@ export function pathOf(req: ApiRequest): string {
   ].filter(Boolean)
   return `/rest/v1/${req.table}${query.length ? `?${query.join('&')}` : ''}`
 }
+
+/** Builds the statement for a request. Values are always parameters. */
+export function toSql(req: ApiRequest): { sql: string; params: unknown[] } {
+  const params: unknown[] = []
+  const param = (value: unknown) => {
+    params.push(value !== null && typeof value === 'object' ? JSON.stringify(value) : value)
+    return `$${params.length}`
+  }
+  const table = `public.${ident(req.table)}`
+  const where = () => {
+    const parts = (req.filters ?? []).map((f) => {
+      if (f.op === 'eq') return `${ident(f.column)} = ${param(f.value)}`
+      const values = f.value as unknown[]
+      return values.length ? `${ident(f.column)} in (${values.map(param).join(', ')})` : 'false'
+    })
+    return parts.length ? ` where ${parts.join(' and ')}` : ''
+  }
+
+  if (req.method === 'GET') {
+    const columns = !req.columns || req.columns === '*' ? '*' : req.columns.split(',').map((c) => ident(c.trim())).join(', ')
+    let sql = `select ${columns} from ${table}${where()}`
+    if (req.order?.length) sql += ` order by ${req.order.map(ident).join(', ')}`
+    if (req.range) sql += ` limit ${Number(req.range[1] - req.range[0] + 1)} offset ${Number(req.range[0])}`
+    return { sql, params }
+  }
+  if (req.method === 'POST') {
+    const names = Object.keys(req.body!)
+    return { sql: `insert into ${table} (${names.map(ident).join(', ')}) values (${names.map((n) => param(req.body![n])).join(', ')})`, params }
+  }
+  if (req.method === 'PATCH') {
+    const set = Object.entries(req.body!).map(([n, v]) => `${ident(n)} = ${param(v)}`).join(', ')
+    return { sql: `update ${table} set ${set}${where()}`, params }
+  }
+  // An unfiltered delete is refused, as Supabase does.
+  if (!req.filters?.length) throw new Error('DELETE requires a WHERE clause')
+  return { sql: `delete from ${table}${where()}`, params }
+}
