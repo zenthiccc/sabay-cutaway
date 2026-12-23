@@ -56,3 +56,23 @@ function area(elements: Element[]) {
   }
   return right > left ? { x: left, y: top, w: right - left, h: bottom - top } : null
 }
+
+export function inspect(known: ReadonlySet<string>): Box[] {
+  const boxes: Box[] = []
+  const visit = (start: Fiber | null, depth: number, parent: number) => {
+    for (let fiber = start; fiber; fiber = fiber.sibling) {
+      const name = nameOf(fiber)
+      let nextDepth = depth, nextParent = parent
+      if (name && known.has(name)) {
+        const rect = area(elementsOf(fiber))
+        if (rect) {
+          nextParent = boxes.push({ name, depth, parent, ...rect }) - 1
+          nextDepth = depth + 1
+        }
+      }
+      visit(fiber.child, nextDepth, nextParent)
+    }
+  }
+  visit(rootFiber(), 0, -1)
+  return boxes
+}
