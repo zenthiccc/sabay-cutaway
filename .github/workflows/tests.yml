@@ -27,7 +27,9 @@ jobs:
   browser:
     name: Browser tests (${{ matrix.project }} ${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Has the browsers in it already. Keep the version the same as @playwright/test in package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -38,11 +40,6 @@ jobs:
             part: 1/1
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.project == 'chrome' && 'chromium-headless-shell' || 'webkit' }}
       - run: npm run build
       - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.part }}
