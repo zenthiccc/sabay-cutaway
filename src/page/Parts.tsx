@@ -114,3 +114,49 @@ function Finder() {
     </div>
   )
 }
+
+const START = ['TodoRow', 'useRowMutations', 'sql:is_member', 'send-notifications', 'table:todos', 'Timetable']
+
+export function Parts() {
+  const ref = useRef<HTMLElement>(null)
+  const pane = useRef<HTMLDivElement>(null)
+  const words = useStore((s) => s.words)
+  const id = useStore((s) => s.part)
+  const part = partOf(id)!
+  const lines = useSource(part)
+  useScrub(ref, ({ here }) => { if (here) setRoom(0) })
+  useEffect(() => { pane.current?.scrollTo(0, 0) }, [id])
+  const plain = words === 'plain'
+  return (
+    <section ref={ref} id="parts" className="parts" aria-label="Every part of the app">
+      <header>
+        <h2>{plain ? 'Every part is open' : 'The dependency graph, and all of the source'}</h2>
+        <p>{plain
+          ? `The app is ${parts.length} parts with ${stats.links} connections between them. Longer bars are longer pieces of code. Pick one to see what it does, what it touches and how it is written.`
+          : `${parts.length} symbols, ${stats.links} edges, ${stats.lines.toLocaleString('en-US')} lines, parsed from the source at build time. Bar length follows lines of code.`}</p>
+        <Finder />
+      </header>
+      <Field />
+      <div className="starts" role="group" aria-label="Good places to start">{START.map((s) => <button key={s} type="button" aria-pressed={s === id} onClick={() => openPart(s)}>{titleOf(s, partOf(s)!.name, words)}</button>)}</div>
+      <article id="part" className="detail">
+        <div className="about" key={`${id}${words}`}>
+          <h3>{titleOf(id, part.name, words)}</h3>
+          <p>{plainFor(id, part.kind)}</p>
+          {!plain && part.doc && <p className="quiet">{part.doc}</p>}
+          <p className="quiet">{plain ? `${KIND[part.kind].plain}. In the code it is called ` : `${KIND[part.kind].technical}, `}<code>{plain ? part.name : `${part.file.replace(/^app\//, '')}:${part.start}`}</code></p>
+          <Links key={`out${id}`} ids={part.uses} title={plain ? 'Relies on' : 'Uses'} none="Nothing else. It stands on its own." />
+          <Links key={`in${id}`} ids={part.usedBy} title={plain ? 'Relied on by' : 'Used by'} none={part.kind === 'endpoint' || part.kind === 'component' ? 'Nothing. It is started from outside.' : 'Nothing else in the app.'} />
+        </div>
+        <div ref={pane} className="pane" tabIndex={0} role="region" aria-label={`Source of ${part.name}`}
+          onClick={(e) => { const next = (e.target as HTMLElement).closest<HTMLElement>('[data-part]')?.dataset.part; if (next) openPart(next) }}>
+          {lines?.map((l) => (
+            <div key={l.n} className="line" data-mark={l.note ? true : undefined}>
+              <span className="n" aria-hidden="true">{l.n}</span><code dangerouslySetInnerHTML={{ __html: l.html }} />
+              {l.note && <p className="note">{l.note}</p>}
+            </div>
+          ))}
+        </div>
+      </article>
+    </section>
+  )
+}
