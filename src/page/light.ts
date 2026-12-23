@@ -147,3 +147,14 @@ export function fly(points: Point[], ms: number, bad = false): Promise<void> {
     wake()
   })
 }
+/** A bend between two points, lifted by `lift` pixels in the middle. */
+export function arc(a: Point, b: Point, lift: number, t: number): Point {
+  const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2 - lift * 2, m = 1 - t
+  return { x: m * m * a.x + 2 * m * t * cx + t * t * b.x, y: m * m * a.y + 2 * m * t * cy + t * t * b.y }
+}
+export const bend = (a: Point, b: Point, lift: number) => Array.from({ length: 25 }, (_, i) => arc(a, b, lift, i / 24))
+/** The middle of an element, or just before its first letter. */
+export function middle(el: Element, before = 0): Point {
+  const r = el.getBoundingClientRect()
+  return { x: before ? r.left - before : r.left + r.width / 2, y: r.top + r.height / 2 }
+}
