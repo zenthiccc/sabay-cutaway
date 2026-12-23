@@ -131,7 +131,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .letter div { display: grid; grid-template-columns: 130px 1fr; align-items: baseline; }
 .letter dt { color: var(--pale-2); font-size: 15px; } .letter dd { margin: 0; font-size: 20px; font-weight: 550; }
 .letter[data-lit] dd { color: var(--lit); }
-.wire { font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px; border-radius: 9px; background: #122430; color: var(--pale); }
+.wire { font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px; border-radius: 9px; background: var(--deep); color: var(--pale); }
 .wire[data-lit] { color: var(--lit); }
 .verdict { padding: 20px 22px; border-radius: 9px; background: #122430; min-height: 168px; }
 .verdict strong { font-size: 25px; font-weight: 600; font-stretch: 108%; line-height: 1.15; }
