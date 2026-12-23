@@ -1,0 +1,26 @@
+/* Outside the app it is light. Inside it is dark, and the tick is the only warm light in there. */
+:root {
+  --paper: #e7ebee; --card: #f8f9fa; --ink: #14212b; --ink-2: #4a5a67; --rule: #c8d0d6;
+  --deep: #0f1e28; --plate: #1f3543; --edge: #3f586a; --pale: #eef2f4; --pale-2: #a5b6c2;
+  --light: #ffb84d; --light-ink: #7a4a00;
+  --side: max(24px, 6.5vw);
+  /* What a phone's toolbar covers. One screen of scrolling is 100svh and stages are 100lvh, because neither changes when it hides. */
+  --under: calc(100lvh - 100svh);
+  font-family: 'Mona Sans Variable', system-ui, sans-serif;
+  font-size: 17px; line-height: 1.5; color: var(--ink); background: var(--paper);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; margin: 0; }
+body { overflow-x: clip; }
+h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; }
+h1, h2 { font-stretch: 112%; letter-spacing: -0.022em; line-height: 1.04; }
+h1 { font-size: clamp(2.45rem, 5vw, 5.1rem); font-weight: 620; }
+h2 { font-size: clamp(1.9rem, 3.5vw, 3.5rem); }
+p { text-wrap: pretty; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+ul, ol { list-style: none; padding: 0; }
+code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-variant-ligatures: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+.pin { position: sticky; top: 0; height: 100lvh; padding-bottom: var(--under); overflow: clip; }
+.anchor { position: absolute; left: 0; width: 1px; height: 1px; }
