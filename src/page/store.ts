@@ -34,3 +34,12 @@ export function partFromHash(hash: string): string | null {
     return partOf(id) ? id : null
   } catch { return null }
 }
+export const useStore = create<State>(() => ({
+  words: 'plain', server: null, failed: null, phones: {}, act: 'hero', step: -1, dark: false, front: 'mika', offline: false,
+  part: (typeof location === 'undefined' ? null : partFromHash(location.hash)) ?? FIRST_PART,
+}))
+/** Only tells listeners when something is different, so it is safe to call on every frame. */
+export function patch(next: Partial<State>) {
+  const now = useStore.getState()
+  if ((Object.keys(next) as (keyof State)[]).some((k) => now[k] !== next[k])) useStore.setState(next)
+}
