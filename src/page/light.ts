@@ -135,3 +135,15 @@ const wake = () => { if (!calm?.matches) raf ||= requestAnimationFrame(draw) }
 export function beginLight() { asked = null }
 export function endLight() { goal = asked ?? { ...goal, a: 0, ring: 0, fall: 0 }; wake() }
 export function shine(s: Shine) { asked = { ...OFF, a: 1, ...s } }
+
+/** Flies along points on its own clock. Resolves on arrival, at once when motion is unwanted. */
+export function fly(points: Point[], ms: number, bad = false): Promise<void> {
+  if (calm?.matches || document.hidden || !pen || points.length < 2) return Promise.resolve()
+  flight?.done()
+  return new Promise((done) => {
+    const at = (t: number) => { const f = t * (points.length - 1), i = Math.min(points.length - 2, Math.floor(f)), k = f - i; return { x: points[i].x + (points[i + 1].x - points[i].x) * k, y: points[i].y + (points[i + 1].y - points[i].y) * k } }
+    if (now.a < 0.05) trail = []
+    flight = { at, from: performance.now(), ms, bad, done }
+    wake()
+  })
+}
