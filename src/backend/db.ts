@@ -37,3 +37,18 @@ export const PLATFORM = `
   grant usage on schema public, auth, realtime to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to service_role;
 `
+
+// Supabase reads changes from the write-ahead log. Here a trigger announces
+// them, on exactly the tables the migrations added to supabase_realtime.
+export const ANNOUNCE = `
+  create function public.announce_change() returns trigger language plpgsql as $$
+  begin
+    perform pg_notify('changes', json_build_object('table', tg_table_name, 'eventType', tg_op)::text);
+    return null;
+  end $$;
+  do $$ declare t record; begin
+    for t in select schemaname, tablename from pg_publication_tables where pubname = 'supabase_realtime' loop
+      execute format('create trigger announce after insert or update or delete on %I.%I for each statement execute function public.announce_change()', t.schemaname, t.tablename);
+    end loop;
+  end $$;
+`
