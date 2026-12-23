@@ -69,3 +69,17 @@ test('a failed save is taken back and said out loud', async ({ page }) => {
   await theo(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
   await count(mika(page), 2)
 })
+
+test('with no signal the change waits, then goes through', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await page.getByRole('switch', { name: 'Cut Mika’s signal' }).check()
+  await mika(page).getByRole('checkbox', { name: 'Mark as done: Glaze the blue mugs' }).click()
+  await expect(mika(page).getByText('You are offline')).toBeVisible()
+  await count(mika(page), 2)
+  await count(theo(page), 1)
+  await page.getByRole('switch', { name: 'Cut Mika’s signal' }).uncheck()
+  await count(theo(page), 2)
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await count(theo(page), 1)
+})
