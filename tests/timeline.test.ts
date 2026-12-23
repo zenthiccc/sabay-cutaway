@@ -25,4 +25,8 @@ describe('the story', () => {
       expect(p.y - (size.h * p.s) / 2).toBeGreaterThan(40)
     }
   })
+  it('is light outside the app and dark inside', () => {
+    expect([0, T.tap, stepAt(LAST) + 0.2, T.turn, T.end].map((u) => sceneAt(u).dark)).toEqual([0, 0, 1 - 1, 0, 0])
+    expect([T.stack, stepAt(1), stepAt(4), stepAt(7)].map((u) => sceneAt(u).dark)).toEqual([1, 1, 1, 1])
+  })
 })
