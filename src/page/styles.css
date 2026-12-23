@@ -133,7 +133,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .letter[data-lit] dd { color: var(--lit); }
 .wire { font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px; border-radius: 9px; background: var(--deep); color: var(--pale); }
 .wire[data-lit] { color: var(--lit); }
-.verdict { padding: 20px 22px; border-radius: 9px; background: #122430; min-height: 168px; }
+.verdict { padding: 20px 22px; border-radius: 9px; background: var(--deep); min-height: 168px; }
 .verdict strong { font-size: 25px; font-weight: 600; font-stretch: 108%; line-height: 1.15; }
 .verdict[data-lit] strong { color: var(--lit); } .verdict strong { display: block; } .verdict > :not(h3) { opacity: calc(.25 + .75 * var(--hit)); }
 .verdict p { font-size: 15px; color: var(--pale-2); }
