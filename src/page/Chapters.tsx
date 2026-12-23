@@ -8,7 +8,7 @@ import { HONEST } from './content'
 import { Device } from './Device'
 import { arc, middle, shine, type Point } from './light'
 import { clamp, ease, glide, mix, useScrub } from './scroll'
-import { setRoom, useStore } from './store'
+import { useStore } from './store'
 import { isSmall } from './timeline'
 import { useMessage } from './useMessage'
 
@@ -106,7 +106,7 @@ export function Morning() {
   const message = useMessage('mika')
   const [hour, setHour] = useState(FROM)
   const sent = isSendTime({ date: todayISO(), hour }, null)
-  useScrub(ref, ({ p: whole, u, w, h, still, here }) => {
+  useScrub(ref, ({ p: whole, u, w, h, still }) => {
     const el = ref.current!
     const lead = 1 / 3.4, p = clamp((whole - lead) / (1 - lead))
     el.style.setProperty('--e', (still ? 1 : clamp((u - 0.5) / 0.5)).toFixed(3))
@@ -115,14 +115,11 @@ export function Morning() {
     const shown = Math.floor(t) + (minutes === 60 ? 1 : 0)
     setHour(shown)
     el.querySelector('.clock')!.textContent = `${shown}:${String(minutes % 60).padStart(2, '0')}`
-    const day = ease(t, 6.95, 7.75)
-    el.style.setProperty('--day', day.toFixed(3))
     el.style.setProperty('--sun', ease(t, 5.6, 8.6).toFixed(3))
     el.style.setProperty('--glow', (ease(t, 5.7, 7.3) * (1 - ease(t, 7.7, 8.7))).toFixed(3))
     el.style.setProperty('--before', (1 - ease(t, 6.7, 7)).toFixed(3))
     el.style.setProperty('--after', ease(t, 7.5, 7.85).toFixed(3))
     el.style.setProperty('--arrive', glide(t, 8.02, 8.3).toFixed(3))
-    if (here) setRoom(1 - day)
     if (still) return
     const sun = middle(el.querySelector('.sun')!)
     if (u > 0.08 && u < 1.02) shine({ ...arc(left.reading, { x: sun.x, y: Math.min(sun.y, h + 20) }, -h * 0.08, ease(u, 0.12, 0.98)), r: mix(5, 11, ease(u, 0.4, 1)) })
