@@ -102,3 +102,18 @@ test('the map sends another tick and opens the part behind a service', async ({ 
   await page.getByRole('button', { name: /^Hourly timer/ }).click()
   await expect(page.getByRole('heading', { name: 'Hourly timer' })).toBeInViewport({ timeout: 12_000 })
 })
+
+test('parts open by name, from the source, and with Back', async ({ page }) => {
+  const problems = await open(page, '/#/part/ListCard')
+  await expect(page.getByRole('heading', { name: 'One list', exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Find a part by name' }).fill('useRealtimeSync')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Listen for changes' })).toBeVisible()
+  await page.getByRole('button', { name: 'Is this one of the two?' }).first().click()
+  await expect(page.getByRole('region', { name: 'Source of is_member' })).toContainText('Closes a known hole')
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Listen for changes' })).toBeVisible()
+  await page.getByRole('button', { name: 'Technical' }).click()
+  await expect(page.getByRole('heading', { name: 'useRealtimeSync' })).toBeVisible()
+  expect(problems).toEqual([])
+})
