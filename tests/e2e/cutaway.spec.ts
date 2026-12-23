@@ -40,3 +40,11 @@ test('scrolling carries a real tick to the other phone, and back up resets it', 
   await count(theo(page), 2)
   expect(problems).toEqual([])
 })
+
+test('pressing the to-do never moves the page', async ({ page }) => {
+  await open(page)
+  await to(page, T.tap + 0.3)
+  const y = await page.evaluate(() => scrollY)
+  await count(mika(page), 2)
+  expect(await page.evaluate(() => scrollY)).toBe(y)
+})
