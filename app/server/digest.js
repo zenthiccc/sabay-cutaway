@@ -115,3 +115,38 @@ export function buildMessage(items, date) {
   if (more > 0) lines.push(`and ${more} more`)
   return { title: `${sorted.length} things today`, body: lines.join('\n'), tag, url: '/' }
 }
+
+/**
+ * Everything of one person's that is due on `date`, plus the shared
+ * countdowns that land on it. Only what is still open: done to-dos and ticked
+ * one-time reminders are left out (ticking a repeating reminder moves its due
+ * date on).
+ * @param {import('@supabase/supabase-js').SupabaseClient} db
+ * @param {string} profileId
+ * @param {string} date
+ * @returns {Promise<DueItem[]>}
+ */
+export async function dueItems(db, profileId, date) {
+  const [lists, reminders, events, countdowns] = await Promise.all([
+    db.from('lists').select('id').eq('owner_id', profileId),
+    db.from('reminders').select('title, repeat, done_at').eq('owner_id', profileId).eq('due_date', date),
+    db.from('events').select('title, start_time').eq('owner_id', profileId).eq('date', date),
+    db.from('countdowns').select('title').eq('target_date', date),
+  ])
+  for (const result of [lists, reminders, events, countdowns]) if (result.error) throw result.error
+
+  const listIds = (lists.data ?? []).map((list) => list.id)
+  const todos = listIds.length
+    ? await db.from('todos').select('title').in('list_id', listIds).eq('due_date', date).eq('done', false)
+    : { data: [], error: null }
+  if (todos.error) throw todos.error
+
+  return [
+    ...(events.data ?? []).map((row) => ({ kind: /** @type {const} */ ('event'), title: row.title, time: row.start_time })),
+    ...(reminders.data ?? [])
+      .filter((row) => row.repeat !== 'once' || row.done_at === null)
+      .map((row) => ({ kind: /** @type {const} */ ('reminder'), title: row.title })),
+    ...(todos.data ?? []).map((row) => ({ kind: /** @type {const} */ ('todo'), title: row.title })),
+    ...(countdowns.data ?? []).map((row) => ({ kind: /** @type {const} */ ('countdown'), title: row.title })),
+  ]
+}
