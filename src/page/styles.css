@@ -58,7 +58,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 /* The phone, in points: 393 by 852 of screen inside a 432 by 891 body, 47 deep. */
 .device { position: absolute; inset: 0; transform-style: preserve-3d; }
 .device i { position: absolute; display: block; }
-.device .back { inset: 0; border-radius: 74px; transform: translateZ(-47px); background: #3d4043; box-shadow: 0 70px 90px -20px rgb(9 20 28 / .55), 0 20px 40px -10px rgb(9 20 28 / .3); }
+.device .back { inset: 0; border-radius: 74px; transform: translateZ(-47px); background: #1a1b1d; box-shadow: 0 70px 90px -20px rgb(0 0 0 / .55), 0 20px 40px -10px rgb(0 0 0 / .3); }
 .device .wall-side { --c: hsl(225 4% var(--shade)); backface-visibility: hidden; background: linear-gradient(color-mix(in srgb, var(--c), #000 40%), var(--c) 10%, var(--c) 88%, color-mix(in srgb, var(--c), #fff 22%) 96%, var(--c)); }
 .slab[data-flat] .wall-side { visibility: hidden; }
 .key { transform: translateZ(-22px); background: linear-gradient(90deg, #6d7175, #36393c); border-radius: 2px; }
