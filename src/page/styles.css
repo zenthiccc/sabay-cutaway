@@ -247,7 +247,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .field svg { display: block; width: 100%; height: auto; cursor: pointer; overflow: visible; }
 .arcs path { fill: none; stroke: #6e6e73; stroke-width: 1; opacity: .2; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, var(--grow) * 1.9 - var(--d) * .9, 1)); }
 .arcs path[data-on] { opacity: 1; stroke-width: 2; stroke: #c47a0a; } .arcs path[data-on=in] { stroke: #2b6a8a; }
-.bars rect { fill: #8b9ba7; transform-origin: 0 334px; transform: scaleY(clamp(0, var(--grow) * 2.2 - var(--d) * 1.2, 1)); transition: fill .25s; } .bars rect[data-on=near] { fill: var(--ink); } .bars rect[data-on=here] { fill: #c47a0a; }
+.bars rect { fill: #aeaeb2; transform-origin: 0 334px; transform: scaleY(clamp(0, var(--grow) * 2.2 - var(--d) * 1.2, 1)); transition: fill .25s; } .bars rect[data-on=near] { fill: var(--ink); } .bars rect[data-on=here] { fill: #c47a0a; }
 .groups text { font-size: 14px; fill: var(--ink-2); }
 .over { position: absolute; top: calc(100% + 8px); transform: translateX(-50%); font-weight: 600; white-space: nowrap; background: var(--ink); color: var(--pale); padding: 5px 11px; border-radius: 6px; font-size: 14px; pointer-events: none; opacity: var(--grow); }
 .starts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 58px; border-bottom: 1px solid var(--rule); }
