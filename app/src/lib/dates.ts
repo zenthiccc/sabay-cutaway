@@ -67,3 +67,11 @@ export function dueStatus(dueISO: string, todayIso: string): DueStatus {
   if (days === 0) return 'today'
   return days <= 7 ? 'soon' : 'later'
 }
+
+/** Counted from the rows themselves, so done can never exceed total. */
+export function completion(items: readonly { done: boolean }[]): {
+  done: number
+  total: number
+} {
+  return { done: items.filter((item) => item.done).length, total: items.length }
+}
