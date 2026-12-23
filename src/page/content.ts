@@ -119,3 +119,14 @@ export const PLAIN: Record<string, string> = {
   isSendTime: 'Decides whether it is morning where this phone is, and whether it was already told.',
   localNow: 'Works out the date and hour where a phone is.',
 }
+const FALLBACK: Record<Kind, string> = {
+  component: 'A block of the screen, used wherever it is needed.',
+  hook: 'Behaviour that several screens share.',
+  helper: 'A small tool that does one job and is tested on its own.',
+  client: 'A connection to the outside.',
+  table: 'One table in the database.',
+  rule: 'A rule kept inside the database.',
+  endpoint: 'A task that runs on the server.',
+  server: 'A tool the server uses.',
+}
+export const plainFor = (id: string, kind: Kind) => PLAIN[id] ?? FALLBACK[kind]
