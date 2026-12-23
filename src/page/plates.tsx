@@ -41,3 +41,28 @@ export function Pieces() {
     </div>
   )
 }
+
+interface CacheRow { table: string; count: number; busy: boolean; stale: boolean }
+/** What a phone holds in its query cache at this moment. */
+export function useCache(person: Person): { rows: CacheRow[]; todos: Todo[] } {
+  const phone = useStore((s) => s.phones[person])
+  const [cache, setCache] = useState<{ rows: CacheRow[]; todos: Todo[] }>({ rows: [], todos: [] })
+  useEffect(() => {
+    if (!phone) return
+    const read = () => setCache({
+      rows: phone.queryClient.getQueryCache().getAll().filter((q) => Array.isArray(q.state.data))
+        .map((q) => ({ table: String(q.queryKey[0]), count: (q.state.data as unknown[]).length, busy: q.state.fetchStatus === 'fetching', stale: q.state.isInvalidated })),
+      todos: phone.queryClient.getQueryData<Todo[]>(['todos']) ?? [],
+    })
+    read()
+    let queued = false
+    // The cache reports several changes at a time; one look afterwards is enough.
+    const stop = phone.queryClient.getQueryCache().subscribe(() => {
+      if (queued) return
+      queued = true
+      setTimeout(() => { queued = false; read() }, 30)
+    })
+    return () => stop()
+  }, [phone])
+  return cache
+}
