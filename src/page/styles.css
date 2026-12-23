@@ -292,3 +292,4 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
   .parts { padding-top: 96px; } .parts header { grid-template-columns: 1fr; } .field { margin-inline: calc(var(--side) * -.5); } .groups { display: none; } .starts { margin-top: 44px; } .detail { grid-template-columns: 1fr; gap: 26px; } .pane { height: 460px; margin-inline: calc(var(--side) * -.5); }
   .closing { padding-top: 70px; } .closing td { padding-right: 20px; font-size: 15px; }
 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
