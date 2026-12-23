@@ -31,3 +31,21 @@ Nothing here is a video or a mock-up, but it does run without a server, so some 
 
 Only one file of the app is swapped: `app/src/lib/supabase.ts`. The app behind this is private and used daily by two
 people. Its name, colours, typeface, icon and data are changed here, and Mika, Theo and their week are made up.
+
+## How it works
+
+- `scripts/atlas.mjs` parses the source with oxc and writes a map of every component, hook, helper, server function,
+  SQL function and table, with the connections between them. The part and code views are drawn from it, so they cannot
+  drift from the code.
+- `src/backend/` starts Postgres, runs the migrations, and answers the same calls as `supabase-js`. Every request runs
+  as the signed-in person, so the access rules decide what comes back. Each step is traced, and the story pauses
+  on those steps.
+- `src/phone/` runs the app in an iframe per person and reads React's own tree to find where each component is on screen.
+- `src/page/` is the page. `timeline.ts` turns a scroll position into where every layer stands, as plain functions.
+  `scroll.ts` calls each section with its progress, and sections write their own styles, so React does not render while
+  you scroll. `trip.ts` is the save that the scroll position holds and lets go. `screen.ts` fixes the height of
+  one screen, so nothing moves when a phone's browser hides its toolbar.
+- `light.ts` draws the travelling light on one canvas. Each section says where it should be, and live saves fly it along a path.
+- `Device.tsx` is the phone: a 393 by 852 point screen with the status bar, island and home indicator where an installed web
+  app would have them, in a body with real sides.
+- The page never takes over scrolling. With reduced motion switched on it shows resting positions only.
