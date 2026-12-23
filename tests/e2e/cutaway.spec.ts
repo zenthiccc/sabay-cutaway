@@ -183,3 +183,14 @@ test('an address that cannot be read still opens the page', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'One to-do', exact: true })).toBeAttached()
   expect(problems).toEqual([])
 })
+
+test('starting over drops a change that was waiting for a signal', async ({ page }) => {
+  await open(page)
+  await to(page, T.turn + 0.4)
+  await page.getByRole('switch', { name: 'Cut Mika’s signal' }).check()
+  await mika(page).getByRole('checkbox', { name: GLAZE }).click()
+  await count(mika(page), 2)
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await expect(mika(page).getByText('You are offline')).toBeHidden()
+  await stays(page, 1)
+})
