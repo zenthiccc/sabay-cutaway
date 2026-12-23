@@ -152,7 +152,7 @@ code, pre { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; fon
 .ring { position: absolute; border: 3px solid var(--lit); border-radius: 15px; pointer-events: none; animation: ring .5s ease-out both; }
 @keyframes ring { from { opacity: 0; transform: scale(1.08) } }
 .pieces { position: absolute; width: 393px; height: 793px; transform-style: preserve-3d; }
-.piece { position: absolute; border: 1px solid rgb(165 182 194 / .48); border-radius: 7px; }
+.piece { position: absolute; border: 1px solid rgb(134 134 139 / .6); border-radius: 7px; }
 .piece[data-lit] { border-color: var(--lit); }
 .piece[data-lit=around] { border-color: rgb(255 184 77 / .62); }
 .piece[data-lit=here] { background: rgb(255 184 77 / .2); border-width: 2px; }
